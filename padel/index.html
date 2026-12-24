@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SAPS Social schedule</title>
+<meta name="claude:search" content="Player schedule for the SAPS padel social on Sunday 27 December. Tap your first name to see your court, partner, opponents and breaks for all 8 rounds, with your next match drawn on a blue padel court. Also lists every match by round. An Americano fixtures page or match timetable for phones.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a33);--ink:light-dark(#10213f,#edf3ff);--soft:light-dark(#50607c,#aebfdd);--line:light-dark(#cdd8ea,#2b3f65);--me:light-dark(#dfff4f,#dfff4f);--turf:#1857b8;--deep:#0f3f8c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(16px,calc((100% - 960px)/2))}
+header{background:var(--deep);color:#fff}
+h1,h2,h3,.time,.big{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,7vw,50px)}h2{font-size:30px;margin-bottom:14px}h3{font-size:21px}
+p{margin:6px 0 0}
+button{font:600 17px Barlow,system-ui,sans-serif;min-height:46px;border-radius:6px;border:1.5px solid #ffffff80;background:transparent;color:#fff;cursor:pointer;padding:6px 12px}
+button:hover{background:#ffffff22}:focus-visible{outline:3px solid #dfff4f;outline-offset:2px}
+#names{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:14px}
+#names button{padding:6px 4px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px}
+.big{font-size:clamp(25px,5vw,34px);margin:16px 0 10px}
+svg{display:block;width:100%;height:auto}
+svg text{font:700 23px "Barlow Semi Condensed",Barlow,sans-serif;text-anchor:middle;fill:#fff}
+ol{list-style:none;margin:0;padding:0}
+#mine li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.time{font-size:21px;line-height:1.3}.s{color:var(--soft);font-size:15px}
+.ct{background:var(--turf);color:#fff;font-weight:600;font-size:15px;padding:3px 9px;border-radius:4px;white-space:nowrap}
+.off b{font-weight:500;color:var(--soft)}.past{opacity:.6}
+.now{font-weight:600;background:var(--me);color:#10213f;padding:0 6px;border-radius:3px;font-size:14px}
+#all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:30px 40px}
+#all li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+#all h3{padding-bottom:8px}mark{background:var(--me);color:#10213f;padding:0 4px;border-radius:3px}
+[hidden]{display:none!important}
+</style></head><body>
+<header class="band">
+<h1>SAPS Social</h1>
+<p>Sunday 27 December. Arrive 10:45, play 11:00 to 13:00.</p>
+<div id="pick"><p><b>Tap your name to see your matches</b></p><div id="names"></div></div>
+<div id="next" hidden><div class="top"><h2 id="who" style="margin:0"></h2><button id="change">Change name</button></div>
+<p class="big" id="when" aria-live="polite"></p><div id="court"></div></div>
+</header>
+<main>
+<section class="band" id="minebox" hidden><h2>Your day</h2><ol id="mine"></ol></section>
+<section class="band"><h2>Every match</h2><div id="all"></div></section>
+</main>
+<script>{
+// Each match: [round, court, team A, team B]. Copied from the Court Fixtures tab.
+const M=[
+[1, 1, ["Juvan", "Ajeg"], ["Kathirraj", "Shovethan"]],
+[1, 2, ["Cynthujan", "Saagar"], ["Uday", "Safia"]],
+[1, 3, ["Hanu", "Nitharsan"], ["Arravin", "Dirosan"]],
+[2, 1, ["Anojan", "Jay Jay"], ["Ajeg", "Saagar"]],
+[2, 2, ["Uday", "Praveen"], ["Keeran", "Nitharsan"]],
+[2, 3, ["Dirosan", "Arravin"], ["Shiyan", "Kapilan"]],
+[3, 1, ["Kathirraj", "Anojan"], ["Juvan", "Kapilan"]],
+[3, 2, ["Uday", "Ajeg"], ["Saagar", "Shovethan"]],
+[3, 3, ["Safia", "Hanu"], ["Arravin", "Cynthujan"]],
+[3, 4, ["Dirosan", "Jay Jay"], ["Shiyan", "Nitharsan"]],
+[4, 1, ["Harshini", "Cynthujan"], ["Jessica", "Juvan"]],
+[4, 2, ["Jay Jay", "Praveen"], ["Keeran", "Uday"]],
+[4, 3, ["Venoth", "Thushya"], ["Shovethan", "Monisha"]],
+[4, 4, ["Luky", "Hanu"], ["Safia", "Kathirraj"]],
+[5, 1, ["Shovethan", "Juvan"], ["Kapilan", "Ajeg"]],
+[5, 2, ["Jay Jay", "Uday"], ["Saagar", "Praveen"]],
+[5, 3, ["Nitharsan", "Hanu"], ["Arravin", "Shiyan"]],
+[5, 4, ["Safia", "Keeran"], ["Dirosan", "Anojan"]],
+[6, 1, ["Venoth", "Dirosan"], ["Kathirraj", "Juvan"]],
+[6, 2, ["Arravin", "Anojan"], ["Ajeg", "Shiyan"]],
+[6, 3, ["Harshini", "Kapilan"], ["Monisha", "Cynthujan"]],
+[6, 4, ["Thushya", "Luky"], ["Jessica", "Safia"]],
+[7, 1, ["Ajeg", "Shovethan"], ["Cynthujan", "Kathirraj"]],
+[7, 2, ["Nitharsan", "Praveen"], ["Saagar", "Jay Jay"]],
+[7, 3, ["Kapilan", "Uday"], ["Keeran", "Arravin"]],
+[7, 4, ["Dirosan", "Shiyan"], ["Anojan", "Hanu"]],
+[8, 1, ["Monisha", "Harshini"], ["Jessica", "Luky"]],
+[8, 2, ["Praveen", "Keeran"], ["Saagar", "Nitharsan"]],
+[8, 3, ["Venoth", "Shovethan"], ["Hanu", "Cynthujan"]],
+[8, 4, ["Safia", "Juvan"], ["Thushya", "Kathirraj"]]];
+// Halfway through round 1 the players sitting out swap in for a warm up.
+const SWAP={Keeran:1,Shiyan:1,'Jay Jay':2,Anojan:2,Praveen:3,Kapilan:3};
+const INTRO=['Venoth','Monisha','Harshini','Jessica','Thushya','Luky'];
+const T=['11:00','11:15','11:30','11:45','12:00','12:15','12:30','12:45','13:00'];
+const START=Date.UTC(2026,11,27,11),Q=9e5;
+const $=i=>document.getElementById(i),slug=n=>n.toLowerCase().replace(' ','-');
+const P=[...new Set(M.flatMap(m=>[...m[2],...m[3]]))].sort();
+let me=null;
+const day=n=>T.slice(0,8).map((t,i)=>{
+  const r=i+1,m=M.find(m=>m[0]===r&&[...m[2],...m[3]].includes(n));
+  if(m){const mine=m[2].includes(n)?m[2]:m[3],opp=mine===m[2]?m[3]:m[2];
+    return{r,t,c:m[1],with:mine.find(x=>x!==n),opp,warm:r===1}}
+  if(r<3&&INTRO.includes(n))return{r,t,c:4,intro:1};
+  if(r===1&&SWAP[n])return{r,t,c:SWAP[n],swap:1};
+  return{r,t}});
+const court=(a,b)=>`<svg viewBox="0 0 400 206" role="img" aria-label="${a.join(' and ')} against ${b.join(' and ')}">
+<rect width="400" height="206" rx="5" fill="#9cc4f5"/><rect x="6" y="6" width="388" height="194" fill="#1f6ad6"/>
+<g stroke="#fff" stroke-width="2.5"><path d="M61 6V200M339 6V200M61 103H339"/></g>
+<path d="M203 6H208V200H203Z" fill="#0f3f8c" opacity=".5"/><path d="M200 2V204" stroke="#fff" stroke-width="5"/>
+${[...a,...b].map((n,i)=>{const x=i<2?103:297,y=i%2?152:55;return(n===me?`<rect x="${x-60}" y="${y-19}" width="120" height="38" rx="19" fill="#dfff4f"/>`:`<rect x="${x-60}" y="${y-19}" width="120" height="38" rx="19" fill="#0f3f8c"/>`)+`<text x="${x}" y="${y+8}"${n===me?' style="fill:#10213f"':''}>${n}</text>`}).join('')}
+</svg>`;
+const intro='<svg viewBox="0 0 400 206" role="img" aria-label="Intro to Padel on court 4"><rect width="400" height="206" rx="5" fill="#9cc4f5"/><rect x="6" y="6" width="388" height="194" fill="#1f6ad6"/><path d="M61 6V200M339 6V200" stroke="#fff" stroke-width="2.5"/><rect x="98" y="78" width="204" height="50" rx="25" fill="#dfff4f"/><text x="200" y="111" style="fill:#10213f">Intro to Padel</text></svg>';
+function draw(){
+  const now=Date.now(),cur=now<START?0:Math.floor((now-START)/Q)+1; // 0 before the start, 9 or more once finished
+  $('pick').hidden=!!me;$('next').hidden=$('minebox').hidden=!me;
+  if(me){
+    const d=day(me),n=d.find(x=>x.c&&x.r>=cur);
+    $('who').textContent=me;
+    $('when').textContent=!n?'That was your last match. Thanks for playing!':(n.r===cur?'On now: ':cur?'Next: ':'First up: ')+`court ${n.c} ${n.r===cur?'until '+T[n.r]:'at '+(n.swap?'about 11:07':n.t)}`;
+    const sw=n&&n.swap&&M.find(m=>m[0]===1&&m[1]===n.c);
+    $('court').innerHTML=!n?'':n.intro?intro:sw?court(sw[2],sw[3])+'<p>Warm-up swap: come on for one of these players halfway through.</p>':court([me,n.with],n.opp);
+    $('mine').innerHTML=d.map(x=>`<li class="${x.c?'':'off'} ${x.r<cur?'past':''}"><span class="time">${x.t}</span><div><b>${x.intro?'Intro to Padel':x.swap?'Warm-up swap, about 11:07':x.c?'With '+x.with:'Break'}</b>${x.r===cur?' <span class="now">Now</span>':''}<div class="s">${x.intro?'Learn the basics before your matches':x.swap?'Swap in for one player halfway through. Not scored.':x.c?`Against ${x.opp.join(' and ')}${x.warm?'. Warm up, not scored.':''}`:'Back on at '+(d.find(y=>y.r>x.r&&y.c)?.t||'')}</div></div>${x.c?`<span class="ct">Court ${x.c}</span>`:''}</li>`).join('').replace(/Back on at (?=<)/g,'No more matches');
+  }
+  const nm=n=>n===me?`<mark>${n}</mark>`:n;
+  $('all').innerHTML=T.slice(0,8).map((t,i)=>`<section class="${i+1<cur?'past':''}"><h3>${t} Round ${i+1}${i?'':', warm up'}${i+1===cur?' <span class="now">Now</span>':''}</h3><ol>${M.filter(m=>m[0]===i+1).map(m=>`<li><span class="ct">Court ${m[1]}</span><span>${m[2].map(nm).join(' and ')} <span class="s">v</span> ${m[3].map(nm).join(' and ')}</span></li>`).join('')}${i<2?`<li><span class="ct">Court 4</span><span>Intro to Padel: ${INTRO.map(nm).join(', ')}</span></li>`:''}</ol></section>`).join('');
+}
+const save=v=>{try{localStorage.setItem('saps-player',v)}catch{}};
+const load=()=>{try{return localStorage.getItem('saps-player')}catch{}};
+const find=s=>P.find(n=>slug(n)===s)||null;
+$('names').innerHTML=P.map(n=>`<button id="p-${slug(n)}">${n}</button>`).join('');
+$('names').onclick=e=>{const b=e.target.closest('button');if(b){me=find(b.id.slice(2));save(slug(me));location.hash=slug(me);draw();$('change').focus({preventScroll:true});scrollTo(0,0)}};
+$('change').onclick=()=>{me=null;save('');location.hash='everyone';draw();$('names').firstChild.focus()};
+addEventListener('hashchange',()=>{const f=find(location.hash.slice(1));if(f!==me){me=f;draw()}});
+me=find(location.hash.slice(1))||(location.hash==='#everyone'?null:find(load()));
+draw();setInterval(draw,30000);
+}</script></body></html>
