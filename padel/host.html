@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Padel social host</title>
+<meta name="claude:search" content="The organiser's tool for running a padel social. Keep a list of rated players, choose who is coming, and get balanced matches round by round with rests shared fairly. Enter scores and ratings, table and next matches update. An Americano or Mexicano organiser, match-maker and leaderboard in court blue.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a33);--ink:light-dark(#10213f,#edf3ff);--soft:light-dark(#50607c,#aebfdd);--line:light-dark(#cdd8ea,#2b3f65);--field:light-dark(#fff,#13264a);--tint:light-dark(#eaf1fc,#152b54);--ball:#dfff4f;--turf:#1857b8;--deep:#0f3f8c;--up:light-dark(#11663a,#8be3ae);--down:light-dark(#b3261e,#ffaba3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,44px) max(16px,calc((100% - 960px)/2))}
+header{background:var(--deep);color:#fff}
+h1,h2,h3,.num{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,7vw,48px)}h2{font-size:28px}h3{font-size:21px}p{margin:8px 0}
+.s{color:var(--soft);font-size:15px}
+button,.btn{font:600 17px/1.2 Barlow,system-ui,sans-serif;min-height:46px;border-radius:6px;border:1.5px solid var(--turf);background:transparent;color:light-dark(#1857b8,#bcd6ff);cursor:pointer;padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:hover,.btn:hover{background:var(--tint)}button:disabled{opacity:.5;cursor:default}
+.go,.go:hover{background:var(--turf);color:#fff}.go:hover{background:#1f6ad6}
+:focus-visible{outline:3px solid #ff8a3d;outline-offset:2px}
+input,select,textarea{font:16px Barlow,system-ui,sans-serif;min-height:46px;width:100%;border:1.5px solid light-dark(#8295b5,#56709f);border-radius:6px;background:var(--field);color:var(--ink);padding:8px 10px}
+label{font-weight:600}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.err{color:var(--down);font-weight:600}[hidden]{display:none!important}
+nav{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+nav button{color:#fff;border-color:#ffffff80}nav button:hover{background:#ffffff22}nav [aria-current]{background:#dfff4f!important;color:#10213f;border-color:#dfff4f}
+#sync{margin:10px 0 0;font-size:15px}.warn{background:#ff8a3d;color:#10213f;font-weight:600;padding:10px max(16px,calc((100% - 960px)/2))}
+section{margin-bottom:34px}.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin:16px 0}
+.ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:6px;margin:12px 0}
+.ps label{display:flex;gap:10px;align-items:center;min-height:46px;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;font-weight:500;cursor:pointer}
+.ps label:has(:checked){background:var(--tint);border-color:var(--turf)}.ps input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--turf)}.ps b{margin-left:auto}
+.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;margin:16px 0}
+.c{background:var(--turf);color:#fff;border-radius:8px;padding:12px 14px 14px}.c>div:first-child{display:flex;justify-content:space-between}
+.t{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:12px;align-items:center;padding:10px 0}.t+.t{border-top:4px solid #fff}
+.t input{font:700 26px "Barlow Semi Condensed",sans-serif;text-align:center;height:58px;background:#fff;color:#10213f;border:0;padding:0}
+.n{display:flex;flex-wrap:wrap;gap:6px}.n button,.r button{min-height:44px;padding:6px 10px}.n button{color:#fff;border-color:#ffffff80;background:#0f3f8c}.n button:hover{background:#0b3172}
+.sel,.sel:hover{background:#dfff4f!important;color:#10213f!important}.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-size:14px;color:var(--soft);font-weight:600}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}.up{color:var(--up)}.down{color:var(--down)}
+details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}summary::before{content:"+";width:22px;font-size:22px}details[open]>summary::before{content:"\2212"}
+.e{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px;gap:8px;align-items:center;padding:6px 0}.e input,.p input{text-align:center}
+.p{display:grid;grid-template-columns:minmax(0,1fr) 78px auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.p b,.p .s{display:block;overflow-wrap:anywhere}.p button{padding:6px 10px}
+@media(max-width:520px){th.x,td.x{display:none}table{font-size:15px}th{font-size:13px}th,td{padding:8px 3px}td:nth-child(2){overflow-wrap:anywhere}}
+</style></head><body>
+<header class="band"><h1>Padel social host</h1><nav id="tabs"><button data-tab="social">Social</button><button data-tab="players">Players</button><button data-tab="past">Past socials</button></nav><p id="sync" role="status">Loading your saved players</p></header>
+<div class="warn" id="warn" role="alert" hidden></div>
+<main class="band" id="app"></main>
+<script src="quiz.js"></script><script src="engine.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),copy=x=>JSON.parse(JSON.stringify(x));
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const nice=d=>{const[y,m,x]=d.split('-').map(Number);return y?new Date(y,m-1,x).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):''};
+let db=null,ready=false,players={},socials={},tab='social',sel=null,armed='',note='',open={};
+let setup={name:'Padel social',date:today(),courts:4,target:24,mix:'mixed',in:{}},draft={paste:'',name:'',email:'',rating:''};
+
+// Saving: one write at a time for each document, always the newest version, retried until it works.
+const queue=new Map,busy=new Set;
+function put(path,data){queue.set(path,data);flush(path)}
+async function flush(path){
+  if(!db||busy.has(path)||!queue.has(path))return status();
+  const d=queue.get(path);queue.delete(path);busy.add(path);status();let wait=0;
+  try{await(d?db.doc(path).set(d):db.doc(path).delete())}
+  catch(e){if(!queue.has(path))queue.set(path,d);wait=4000;if(['invalid_argument','quota_exceeded','revoked','not_granted'].includes(e?.code)){wait=0;busy.delete(path);warn('Changes are not being saved ('+e.code+'). Keep this page open and copy the table before you close it.');return status()}}
+  if(wait)await new Promise(r=>setTimeout(r,wait));
+  busy.delete(path);queue.has(path)?flush(path):status();
+}
+const status=()=>$('sync').textContent=!ready?'Loading your saved players':!db?'Not connected':queue.size?'Not saved yet, still trying':busy.size?'Saving':'All changes saved';
+const warn=t=>{$('warn').textContent=t;$('warn').hidden=!t};
+addEventListener('beforeunload',e=>{if(queue.size||busy.size)e.preventDefault()});
+const saveP=id=>put('players/'+id,copy(players[id]));
+const saveS=()=>{const s=live();s.rev=(s.rev||0)+1;put('socials/'+s.id,copy(s))};
+
+const live=()=>Object.values(socials).find(s=>!s.ended);
+const list=()=>Object.entries(players).map(([id,p])=>({id,...p})).sort((a,b)=>a.name.localeCompare(b.name));
+const nm=(s,id)=>s.players[id]?.name??'?';
+// First name only where nobody else in the social shares it.
+const short=(s,id)=>{const n=nm(s,id);if(/^jay jay$/i.test(n))return n;const[f,...r]=n.split(' ');return Object.values(s.players).filter(p=>p.name.split(' ')[0].toLowerCase()===f.toLowerCase()).length>1&&r.length?f+' '+r.at(-1)[0]:f};
+const two=(id,text,cls='')=>`<button data-do="${id}" class="${cls}">${armed===id?'Tap again to confirm':text}</button>`;
+const signed=x=>`<span class="${x>.004?'up':x<-.004?'down':''}">${x>.004?'+':x<-.004?'−':''}${Math.abs(x).toFixed(2)}</span>`;
+
+function ranking(s){const{R,st}=replay(s);return Object.keys(s.players).map(id=>({id,...st[id],r:R[id],d:R[id]-s.players[id].start,avg:st[id].p?st[id].pf/st[id].p:0})).sort((a,b)=>b.avg-a.avg||(b.pf-b.pa)/(b.p||1)-(a.pf-a.pa)/(a.p||1)||b.w-a.w||nm(s,a.id).localeCompare(nm(s,b.id)))}
+const table=s=>`<table><thead><tr><th>#</th><th>Player</th><th>Played</th><th class="x">Won</th><th class="x">Points</th><th>Average</th><th>Rating</th><th>Change</th></tr></thead><tbody>${ranking(s).map((x,i)=>`<tr><td>${x.p?i+1:'-'}</td><td>${esc(nm(s,x.id))}</td><td>${x.p}</td><td class="x">${x.w}</td><td class="x">${x.pf}</td><td><b>${x.avg.toFixed(1)}</b></td><td>${x.r.toFixed(2)}</td><td>${signed(x.d)}</td></tr>`).join('')}</tbody></table>`;
+
+function restText(n,courts){const c=Math.min(courts,Math.floor(n/4)),rest=n-c*4;
+  if(!c)return n?'You need at least 4 players.':'Choose who is coming.';
+  return`${n} players: ${c*4} play on ${c} court${c>1?'s':''}${rest?` and ${rest} rest each round. Nobody rests twice in the first ${Math.floor(n/rest)} round${n/rest>=2?'s':''}. After that, second rests are shared out evenly.`:'. Nobody has to rest.'}`}
+
+const pageSetup=()=>{const l=list(),n=l.filter(p=>setup.in[p.id]).length;return`<section><h2>Set up a social</h2>
+<div class="f"><div><label for="s-name">Name</label><input id="s-name" data-s="name" value="${esc(setup.name)}" maxlength="60"></div><div><label for="s-date">Date</label><input id="s-date" type="date" data-s="date" value="${esc(setup.date)}"></div>
+<div><label for="s-courts">Courts</label><input id="s-courts" type="number" min="1" max="20" inputmode="numeric" data-s="courts" value="${esc(setup.courts)}"></div><div><label for="s-target">Points per match</label><input id="s-target" type="number" min="4" max="99" inputmode="numeric" data-s="target" value="${esc(setup.target)}"></div>
+<div><label for="s-mix">Levels on a court</label><select id="s-mix" data-s="mix"><option value="mixed" ${setup.mix==='mixed'?'selected':''}>Mixed, with even teams</option><option value="similar" ${setup.mix==='similar'?'selected':''}>Similar levels together</option></select></div></div>
+<h3>Who is coming?</h3>${l.length?`<div class="row"><button data-do="all">Select everyone</button><button data-do="none">Clear</button></div><div class="ps">${l.map(p=>`<label><input type="checkbox" id="in-${p.id}" data-in="${p.id}" ${setup.in[p.id]?'checked':''}>${esc(p.name)}<b>${p.rating.toFixed(1)}</b></label>`).join('')}</div>`:'<p>You have no players yet. Add them on the Players tab first.</p>'}
+<p id="count" aria-live="polite">${restText(n,+setup.courts||0)}</p><button class="go" id="start" data-do="start" ${n<4?'disabled':''}>Make round 1</button></section>`};
+
+function pageLive(s){
+  const k=s.rounds.length-1,rd=s.rounds[k],before=replay({...s,rounds:s.rounds.slice(0,k)}),R=before.R,done=rd.saved;
+  const b=id=>`<button data-swap="${id}" class="${sel===id?'sel':''}" ${done?'disabled':''}>${esc(short(s,id))} ${R[id].toFixed(1)}</button>`;
+  const av=t=>((R[t[0]]+R[t[1]])/2).toFixed(1);
+  const last=k&&replay(s).deltas[k-1];
+  return`<section><h2>Round ${k+1}</h2><p class="s">${esc(s.name)}, ${esc(nice(s.date))}. Matches to ${s.target} points in total. Tap two names to swap them.</p>
+<div class="cs">${rd.matches.map((m,i)=>`<div class="c"><div><h3>Court ${m.court}</h3><span>Team ratings ${av(m.a)} v ${av(m.b)}</span></div>${['a','b'].map(t=>`<div class="t"><div class="n">${m[t].map(b).join('')}</div><input type="number" inputmode="numeric" min="0" max="${s.target}" id="sc-${k}-${i}-${t}" data-score="${k},${i},${t}" value="${m['s'+t]??''}" aria-label="Court ${m.court}, points for ${esc(m[t].map(x=>short(s,x)).join(' and '))}"></div>`).join('')}</div>`).join('')}</div>
+${rd.rest.length?`<h3>Resting</h3><div class="r">${rd.rest.map(b).join('')}</div>`:''}
+<p class="err" role="alert">${esc(note)}</p>
+<div class="row"><button class="go" data-do="next">Save scores and make round ${k+2}</button><button data-do="copy">Copy round for WhatsApp</button>${two('reshuffle','Make new pairings')}</div></section>
+${last?`<details data-o="chg" ${open.chg?'open':''}><summary>Rating changes from round ${k}</summary><div class="ps">${Object.entries(last).sort((a,b)=>b[1]-a[1]).map(([id,d])=>`<div>${esc(nm(s,id))} ${signed(d)}</div>`).join('')}</div></details>`:''}
+<details data-o="here" ${open.here?'open':''}><summary>Who is here, courts and levels</summary><p class="s">Untick anyone who leaves and tick anyone who arrives. This applies from the next round. To change this round too, tap Make new pairings.</p>
+<div class="f"><div><label for="l-courts">Courts</label><input id="l-courts" type="number" min="1" max="20" inputmode="numeric" data-l="courts" value="${s.courts}"></div><div><label for="l-mix">Levels on a court</label><select id="l-mix" data-l="mix"><option value="mixed" ${s.mix==='mixed'?'selected':''}>Mixed, with even teams</option><option value="similar" ${s.mix==='similar'?'selected':''}>Similar levels together</option></select></div></div>
+<div class="ps">${[...new Set([...Object.keys(s.players),...list().map(p=>p.id)])].map(id=>({id,name:s.players[id]?.name??players[id].name})).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<label><input type="checkbox" id="here-${p.id}" data-here="${p.id}" ${s.players[p.id]?.here?'checked':''}>${esc(p.name)}</label>`).join('')}</div></details>
+${k?`<details data-o="old" ${open.old?'open':''}><summary>Earlier scores</summary><p class="s">Correct a score here and every rating after it is worked out again.</p>${s.rounds.slice(0,k).map((r,ri)=>`<h3 style="margin-top:12px">Round ${ri+1}</h3>${r.matches.map((m,i)=>`<div class="e"><span>${esc(m.a.map(x=>short(s,x)).join(' and '))} v ${esc(m.b.map(x=>short(s,x)).join(' and '))}</span>${['a','b'].map(t=>`<input type="number" inputmode="numeric" min="0" max="${s.target}" id="sc-${ri}-${i}-${t}" data-score="${ri},${i},${t}" value="${m['s'+t]??''}" aria-label="Round ${ri+1} court ${m.court}, points for ${esc(m[t].map(x=>short(s,x)).join(' and '))}">`).join('')}</div>`).join('')}`).join('')}</details>`:''}
+<section style="margin-top:34px"><h2>Table</h2><p class="s">Ranked by average points per match, so resting costs nobody. Points difference breaks ties.</p><div id="tbl">${table(s)}</div></section>
+<section><h2>Finish</h2><p>Saves everyone’s new rating to their profile. If this round has no scores, it is left out.</p><div class="row">${two('finish','Finish social','go')}${two('discard','Delete this social')}</div></section>`}
+
+const pagePlayers=()=>`<section><h2>Add from messages</h2><p>Paste the WhatsApp messages that players sent you. You can paste several at once.</p><label for="paste">Messages</label><textarea id="paste" data-d="paste" rows="4">${esc(draft.paste)}</textarea><div class="row"><button class="go" data-do="import">Add players</button></div><p role="status"><b>${esc(note)}</b></p></section>
+<section><h2>Add someone yourself</h2><div class="f"><div><label for="a-name">Full name</label><input id="a-name" data-d="name" maxlength="60" value="${esc(draft.name)}"></div><div><label for="a-email">Email (optional)</label><input id="a-email" type="email" data-d="email" maxlength="120" value="${esc(draft.email)}"></div><div><label for="a-rating">Rating, 0 to 7</label><input id="a-rating" type="number" step="0.1" min="0" max="7" inputmode="decimal" data-d="rating" value="${esc(draft.rating)}"></div></div><button data-do="add">Add player</button></section>
+<section><h2>${list().length} players</h2><div class="row"><button data-do="export">Copy list for a spreadsheet</button></div>${list().sort((a,b)=>b.rating-a.rating).map(p=>`<div class="p"><div><b>${esc(p.name)}</b><span class="s">${level(p.rating)}, ${p.m||0} rated match${p.m===1?'':'es'}${p.email?', '+esc(p.email):''}</span></div><input type="number" step="0.1" min="0" max="7" inputmode="decimal" id="r-${p.id}" data-rating="${p.id}" value="${+p.rating.toFixed(2)}" aria-label="Rating for ${esc(p.name)}">${armed==='del-'+p.id?two('del-'+p.id,''):`<button data-do="del-${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button>`}</div>`).join('')}</section>`;
+const pagePast=()=>{const l=Object.values(socials).filter(s=>s.ended).sort((a,b)=>b.date.localeCompare(a.date)||b.ended-a.ended);return`<h2>Past socials</h2>${l.length?l.map(s=>`<details data-o="${s.id}" ${open[s.id]?'open':''}><summary>${esc(s.name)}, ${esc(nice(s.date))}</summary>${table(s)}</details>`).join(''):'<p>Finished socials appear here with their final table.</p>'}`};
+
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  const f=document.activeElement?.id,s=live();
+  $('app').innerHTML=!ready?'<p>Loading</p>':tab==='players'?pagePlayers():tab==='past'?pagePast():s?pageLive(s):pageSetup();
+  if(f)$(f)?.focus({preventScroll:true});status();
+}
+let stale=false;
+// Another device's change waits until the person has left the field they are in.
+const refresh=()=>{if($('app').contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))stale=true;else render()};
+addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)){stale=false;render()}},250));
+
+const num=v=>v===''||v==null||!Number.isFinite(+v)?null:+v;
+const clampR=v=>Math.min(7,Math.max(0,v));
+const clip=async(t,ok)=>{try{await navigator.clipboard.writeText(t);note=ok}catch{note='Copying was blocked by this browser.'}render()};
+const roundText=(s,k)=>{const r=s.rounds[k];return`*Round ${k+1}*\n`+r.matches.map(m=>`Court ${m.court}: ${m.a.map(x=>short(s,x)).join(' and ')} v ${m.b.map(x=>short(s,x)).join(' and ')}`).join('\n')+(r.rest.length?`\nResting: ${r.rest.map(x=>short(s,x)).join(', ')}`:'')};
+
+function next(){
+  const s=live(),k=s.rounds.length-1,ms=s.rounds[k].matches;
+  const half=ms.find(m=>(m.sa===null)!==(m.sb===null)),off=ms.find(m=>m.sa!==null&&m.sb!==null&&(m.sa<0||m.sb<0||!Number.isInteger(m.sa)||!Number.isInteger(m.sb)||m.sa+m.sb===0)),none=ms.filter(m=>m.sa===null&&m.sb===null);
+  if(half||off){note=`Check the score on court ${(half||off).court}.`;return}
+  if(none.length&&armed!=='blank'){armed='blank';note=`No score for court ${none.map(m=>m.court).join(', ')}. Tap the button again to carry on without ${none.length>1?'them':'it'}.`;return}
+  const rd=makeRound(s);if(!rd){note='You need at least 4 people here to make a round.';return}
+  armed='';note='';sel=null;s.rounds.push(rd);open.chg=true;saveS();scrollTo(0,0);
+}
+const act={
+  all(){list().forEach(p=>setup.in[p.id]=true)},none(){setup.in={}},
+  start(){
+    const c=Math.floor(+setup.courts),t=Math.floor(+setup.target),ids=list().filter(p=>setup.in[p.id]);
+    if(!(c>=1)||!(t>=4)){$('count').textContent='Enter the number of courts, and at least 4 points per match.';return false}
+    const s={id:uid(),name:setup.name.trim()||'Padel social',date:setup.date||today(),courts:c,target:t,mix:setup.mix,created:Date.now(),ended:0,rev:0,rounds:[],players:{}};
+    for(const p of ids)s.players[p.id]={name:p.name,start:p.rating,m0:p.m||0,here:true,bonus:0};
+    const rd=makeRound(s);if(!rd)return false;s.rounds.push(rd);socials[s.id]=s;note='';open={};saveS();scrollTo(0,0)},
+  next,
+  copy(){const s=live();clip(roundText(s,s.rounds.length-1),'Copied. Paste it into your group.');return false},
+  reshuffle(){const s=live(),k=s.rounds.length-1,rd=makeRound(s,s.rounds.slice(0,k));if(!rd){note='You need at least 4 people here to make a round.';return}s.rounds[k]=rd;sel=null;note='';saveS()},
+  finish(){
+    const s=live(),k=s.rounds.length-1,bad=s.rounds[k].matches.find(m=>(m.sa===null)!==(m.sb===null));
+    if(bad){note=`Check the score on court ${bad.court}.`;scrollTo(0,0);return}
+    if(!s.rounds[k].matches.some(scored))s.rounds.pop();
+    const{R,st}=replay(s);
+    for(const id in s.players)if(st[id].p&&players[id]){players[id]={...players[id],rating:Math.round(R[id]*1000)/1000,m:s.players[id].m0+st[id].p};saveP(id)}
+    saveS2(s);open={[s.id]:true};note='';tab='past';scrollTo(0,0)},
+  discard(){const s=live();delete socials[s.id];put('socials/'+s.id,null);note=''},
+  import(){
+    const got=readCodes(draft.paste);let a=0,u=0,b=got.filter(x=>!x).length;
+    for(const g of got.filter(Boolean)){
+      const r=quizRating(g.answers),same=list().find(p=>(p.email&&p.email.toLowerCase()===g.email.toLowerCase())||p.name.toLowerCase()===g.name.toLowerCase());
+      if(same){const{id,...p}=same;players[id]={...p,email:g.email,answers:g.answers,rating:p.m?p.rating:r};saveP(id);u++}
+      else{const id=uid();players[id]={name:g.name,email:g.email,answers:g.answers,rating:r,m:0};saveP(id);a++}
+    }
+    note=got.length?[`${a} added`,u&&`${u} updated`,b&&`${b} could not be read, so ask for the full message again`].filter(Boolean).join(', ')+'.':'No player code found. Paste the whole message, including the line that starts PADEL1.';
+    if(!b&&got.length)draft.paste=''},
+  add(){const r=num(draft.rating),n=draft.name.trim();if(!n||r===null||r<0||r>7){note='Enter a name and a rating from 0 to 7.';return}
+    const id=uid();players[id]={name:n,email:draft.email.trim(),rating:r,m:0};saveP(id);draft={...draft,name:'',email:'',rating:''};note=n+' added.'},
+  export(){clip('Name\tEmail\tRating\tRated matches\n'+list().map(p=>[p.name,p.email||'',p.rating.toFixed(2),p.m||0].map(v=>String(v).replace(/[\t\n]/g,' ').replace(/^[=+@-]/,"'$&")).join('\t')).join('\n'),'Player list copied.');return false},
+};
+function saveS2(s){s.ended=Date.now();s.rev=(s.rev||0)+1;put('socials/'+s.id,copy(s))}
+const confirmFirst=d=>['reshuffle','finish','discard'].includes(d)||d.startsWith('del-');
+
+document.onclick=e=>{
+  const b=e.target.closest('button');if(!b||!ready)return;const d=b.dataset;
+  if(d.tab){tab=d.tab;note='';armed='';sel=null;render();scrollTo(0,0);return}
+  if(d.swap){const s=live();if(!sel){sel=d.swap}else{const a=sel;sel=null;if(a!==d.swap){
+      const r=s.rounds.at(-1),sw=l=>l.map(x=>x===a?d.swap:x===d.swap?a:x);
+      for(const m of r.matches){const was=m.a.concat(m.b).join();m.a=sw(m.a);m.b=sw(m.b);if(was!==m.a.concat(m.b).join())m.sa=m.sb=null}
+      r.rest=sw(r.rest);saveS()}}armed='';render();return}
+  if(d.do){
+    if(confirmFirst(d.do)&&armed!==d.do){armed=d.do;render();return}
+    if(d.do!=='next')armed='';
+    if(d.do.startsWith('del-')){const id=d.do.slice(4);delete players[id];delete setup.in[id];put('players/'+id,null);note='';render();return}
+    if(act[d.do]()!==false)render();
+  }
+};
+let typing;
+document.oninput=e=>{
+  const x=e.target,d=x.dataset;
+  if(d.s){setup[d.s]=x.value;if($('count'))count()}
+  if(d.d)draft[d.d]=x.value;
+  if(d.in){setup.in[d.in]=x.checked;count()}
+  if(d.score){
+    const s=live(),[k,i,t]=d.score.split(','),m=s.rounds[k].matches[i],o=t==='a'?'b':'a',v=num(x.value);armed='';
+    m['s'+t]=v;
+    // The other side fills itself in, since every match shares the same total.
+    if(v===null)m['s'+o]=null;else if(v>=0&&v<=s.target)m['s'+o]=s.target-v;
+    $(`sc-${k}-${i}-${o}`).value=m['s'+o]??'';$('tbl').innerHTML=table(s);
+    clearTimeout(typing);typing=setTimeout(()=>{if(live()===s)saveS()},600);
+  }
+};
+const count=()=>{const n=list().filter(p=>setup.in[p.id]).length;$('count').textContent=restText(n,Math.floor(+setup.courts)||0);$('start').disabled=n<4};
+document.onchange=e=>{
+  const x=e.target,d=x.dataset,s=live();
+  if(d.rating){const v=num(x.value);if(v!==null){players[d.rating].rating=clampR(v);saveP(d.rating)}x.value=+players[d.rating].rating.toFixed(2)}
+  if(d.l==='mix'){s.mix=x.value;saveS()}
+  if(d.l==='courts'){const v=Math.floor(+x.value);if(v>=1&&v<=20){s.courts=v;saveS()}x.value=s.courts}
+  if(d.here){
+    const id=d.here,p=s.players[id];
+    if(x.checked){
+      // Someone arriving late starts level with the players who have rested least, so they do not sit straight down.
+      const st=replay(s).st,least=Math.max(...Object.keys(s.players).filter(i=>s.players[i].here).map(i=>st[i].rest+(s.players[i].bonus||0)),0);
+      if(p){p.here=true;p.bonus=Math.max(p.bonus||0,least-st[id].rest)}
+      else s.players[id]={name:players[id].name,start:players[id].rating,m0:players[id].m||0,here:true,bonus:least};
+    }else p.here=false;
+    saveS();$('tbl').innerHTML=table(s);
+  }
+};
+document.addEventListener('toggle',e=>{if(e.target.dataset?.o)open[e.target.dataset.o]=e.target.open},true);
+
+async function boot(kept){
+  if(kept?.setup){setup=kept.setup;draft=kept.draft||draft;tab=kept.tab||tab}
+  render();
+  const slow=setTimeout(()=>warn('Your saved data is taking a while to load. Check the connection. This page keeps trying.'),10000);
+  db=await window.claude?.use?.('db')??null;
+  if(!db){clearTimeout(slow);ready=true;warn('Not connected to your saved data, so nothing entered here will be kept. Open this page on claude.ai while signed in to the owner’s account.');return render()}
+  const got={};
+  const watch=(name,into)=>db.collection(name).onSnapshot(q=>{
+    if(!got[name]&&q.metadata.fromCache)return; // wait for the real data before allowing edits
+    const seen=new Set;
+    for(const d of q.docs){seen.add(d.id);const path=name+'/'+d.id;if(queue.has(path)||busy.has(path)||d.metadata.hasPendingWrites)continue;
+      const v=copy(d.data());if(name==='socials'&&into[d.id]&&(into[d.id].rev||0)>=(v.rev||0))continue;into[d.id]=v}
+    if(!q.metadata.fromCache)for(const id in into)if(!seen.has(id)&&!queue.has(name+'/'+id)&&!busy.has(name+'/'+id))delete into[id];
+    got[name]=true;if(got.players&&got.socials){if(!ready){ready=true;clearTimeout(slow);warn('')}refresh()}
+  },e=>{clearTimeout(slow);warn('The connection to your saved data was lost ('+e.code+'). Reload the page before making changes.')});
+  watch('players',players);watch('socials',socials);
+}
+const hot=window.claude?.hot;hot?.snapshot(()=>({setup,draft,tab}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>

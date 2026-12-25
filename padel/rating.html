@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Padel rating</title>
+<meta name="claude:search" content="A short padel questionnaire for social players. Enter your name and email, answer up to six questions, and see your starting rating from 0 to 7 on a court-blue scale. You then send the result to the organiser on WhatsApp. A padel level test, skill quiz or player sign-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a33);--ink:light-dark(#10213f,#edf3ff);--soft:light-dark(#50607c,#aebfdd);--line:light-dark(#cdd8ea,#2b3f65);--field:light-dark(#fff,#13264a);--tint:light-dark(#eaf1fc,#152b54);--ball:#dfff4f;--turf:#1857b8;--deep:#0f3f8c;--up:light-dark(#11663a,#8be3ae);--down:light-dark(#b3261e,#ffaba3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,44px) max(16px,calc((100% - 960px)/2))}
+header{background:var(--deep);color:#fff}
+h1,h2,h3,.num{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,7vw,48px)}h2{font-size:28px}h3{font-size:21px}p{margin:8px 0}
+.s{color:var(--soft);font-size:15px}
+button,.btn{font:600 17px/1.2 Barlow,system-ui,sans-serif;min-height:46px;border-radius:6px;border:1.5px solid var(--turf);background:transparent;color:light-dark(#1857b8,#bcd6ff);cursor:pointer;padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:hover,.btn:hover{background:var(--tint)}button:disabled{opacity:.5;cursor:default}
+.go,.go:hover{background:var(--turf);color:#fff}.go:hover{background:#1f6ad6}
+:focus-visible{outline:3px solid #ff8a3d;outline-offset:2px}
+input,select,textarea{font:16px Barlow,system-ui,sans-serif;min-height:46px;width:100%;border:1.5px solid light-dark(#8295b5,#56709f);border-radius:6px;background:var(--field);color:var(--ink);padding:8px 10px}
+label{font-weight:600}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.err{color:var(--down);font-weight:600}[hidden]{display:none!important}
+main{max-width:720px;margin:auto}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:22px 0 8px}
+legend{font:700 22px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;float:left;width:100%;padding:0 0 10px}
+.o{clear:both;display:flex;gap:12px;align-items:center;min-height:48px;font-weight:500;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;margin-bottom:8px;cursor:pointer}
+.o:has(:checked){background:var(--turf);color:#fff;border-color:var(--turf)}
+.o input{width:20px;height:20px;min-height:0;flex:none;accent-color:#dfff4f;margin:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;padding-bottom:24px}
+#result{background:var(--deep);color:#fff}#result>*{max-width:688px;margin-inline:auto}
+#score{font-size:104px;line-height:.95}#lv{font-size:28px}
+.scale{position:relative;height:14px;background:#1f6ad6;border-radius:7px;margin:26px auto 8px!important}
+.scale i{position:absolute;top:50%;width:34px;height:34px;border-radius:50%;background:#dfff4f;border:3px solid #fff;transform:translate(-50%,-50%)}
+.ends{display:flex;justify-content:space-between}
+#result .go{background:#dfff4f;color:#10213f;border-color:#dfff4f}#result button{color:#fff;border-color:#ffffff90}#result button:hover{background:#ffffff22}
+#msg{background:#0b3172;color:#fff;border-color:#ffffff70;height:150px}
+</style></head><body>
+<header class="band"><div style="max-width:688px;margin:auto"><h1>Padel rating</h1><p>Answer honestly and you will get even matches. It takes about a minute, and your rating moves with your results.</p></div></header>
+<main class="band"><form id="f" novalidate>
+<div class="two"><div><label for="name">Full name</label><input id="name" autocomplete="name" maxlength="60" required></div>
+<div><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="120" required></div></div>
+<div id="qs"></div>
+<p class="err" id="err" role="alert"></p>
+<button class="go">See my rating</button>
+</form></main>
+<section class="band" id="result" hidden tabindex="-1">
+<div class="num" id="score"></div><div class="num" id="lv"></div>
+<div class="scale"><i id="dot"></i></div><div class="ends"><span>0, new</span><span>7, expert</span></div>
+<h2 style="margin-top:30px">Last step: send it to the organiser</h2>
+<p>Your details are not saved on this page. They reach the organiser only when you send this message. Send it to them directly, not to a group, because it includes your email.</p>
+<div class="row"><a class="btn go" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><button id="copy" type="button">Copy message</button></div>
+<p id="said" role="status"></p>
+<label for="msg">Message</label><textarea id="msg" readonly></textarea>
+</section>
+<script src="quiz.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+$('qs').innerHTML=QUIZ.map((q,i)=>`<fieldset id="q${i}"><legend>${q.q}</legend>${q.o.map((o,j)=>`<label class="o"><input type="radio" name="q${i}" id="q${i}-${j}" value="${j}">${o[0]}</label>`).join('')}</fieldset>`).join('');
+const pick=i=>{const e=document.querySelector(`[name=q${i}]:checked`);return e?+e.value:null};
+const sync=()=>QUIZ.forEach((q,i)=>{if(q.skip)$('q'+i).hidden=pick(0)===0});
+$('f').oninput=()=>{sync();$('result').hidden=true;$('err').textContent=''};
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('name').value.trim(),email=$('email').value.trim();
+  const answers=QUIZ.map((q,i)=>q.skip&&pick(0)===0?null:pick(i));
+  const miss=QUIZ.findIndex((q,i)=>answers[i]===null&&!(q.skip&&pick(0)===0));
+  const bad=!name?['Enter your name.','name']:!/^\S+@\S+\.\S+$/.test(email)?['Enter a valid email address.','email']:miss>=0?['Please answer: '+QUIZ[miss].q,'q'+miss+'-0']:null;
+  if(bad){$('err').textContent=bad[0];$(bad[1]).focus();return}
+  const r=quizRating(answers);
+  $('score').textContent=r.toFixed(1);$('lv').textContent=level(r);$('dot').style.left=4+r/7*92+'%';
+  const m=`Hi, here is my padel rating.\nName: ${name}\nRating: ${r.toFixed(1)} (${level(r)})\n\nPlease leave this code as it is:\n${packCode({name,email,answers})}`;
+  $('msg').value=m;$('wa').href='https://wa.me/?text='+encodeURIComponent(m);$('said').textContent='';
+  $('result').hidden=false;$('result').focus({preventScroll:true});$('result').scrollIntoView();
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);$('said').textContent='Copied. Paste it into a message to the organiser.'}catch{$('msg').select();$('said').textContent='Copying was blocked. The message is selected below, so copy it from there.'}};
+sync();
+// Keep what someone has typed if the page is updated while it is open.
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({n:$('name').value,e:$('email').value,a:QUIZ.map((_,i)=>pick(i))}));
+hot?.ready?.(d=>{if(!d?.a)return;$('name').value=d.n||'';$('email').value=d.e||'';d.a.forEach((j,i)=>{const x=j!==null&&$(`q${i}-${j}`);if(x)x.checked=true});sync()});
+}</script></body></html>
