@@ -20,12 +20,12 @@ function standings(scores) {
 // The whole page. build.js writes this to index.html.
 const pageHtml = (css, js) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Padel Life leaderboard</title>
-<meta name="claude:search" content="Live leaderboard for the Padel Life Rivalry Americano on Monday 28 December at Padello, laid out to fill a TV or tablet screen: the ranking of all 12 players, the latest results and the next round of matches. Helpers enter scores for each round on a second page and the leaderboard updates by itself. An Americano scoreboard in court blue.">
+<title>Padel Life Americano leaderboard</title>
+<meta name="claude:search" content="Live leaderboard for the Padel Life Americano on Monday 28 December at Padello, laid out to fill a TV or tablet screen: the ranking of all 12 players, the latest results and the next round of matches. Helpers enter scores for each round on a second page and the leaderboard updates by itself. An Americano scoreboard in court blue.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>${css}</style></head><body>
-<header class="band"><h1>Padel Life</h1><nav id="nav"></nav></header>
+<header class="band"><h1>Padel Life Americano</h1><nav id="nav"></nav></header>
 <main class="band" id="root"><p>Loading the scores</p></main>
 <script>${js}<\/script></body></html>`;
 
@@ -46,7 +46,7 @@ function start() {
     const t = standings(scores), r = rounds.filter(r => MATCHES.some(m => m[0] === r && isScore(scores[key(m)]))).at(-1);
     // The first round after the latest result.
     const n = rounds.find(x => x > (r ?? 0)), ms = x => MATCHES.filter(m => m[0] === x);
-    return `${warn()}<div class="board"><section>${table('Rivalry Americano', t, 3)}</section><section>
+    return `${warn()}<div class="board"><section>${table('Leaderboard', t, 3)}</section><section>
 <div class="latest">${r ? `<h2>Round ${r} results</h2>${ms(r).filter(m => isScore(scores[key(m)])).map(m => { const s = scores[key(m)]; return `<div class="res"><span class="${s.a > s.b ? 'win' : ''}">${team(m[2])}</span><b>${s.a} - ${s.b}</b><span class="${s.b > s.a ? 'win' : ''}">${team(m[3])}</span></div>`; }).join('')}` : '<h2>First scores after round 2</h2><p>Round 1 is a warm up, so it is not scored.</p>'}</div>
 <div class="latest">${n ? `<h2>Round ${n} at ${TIMES[n]}</h2>${ms(n).map(m => `<div class="res"><span>${team(m[2])}</span><b>Court ${m[1]}</b><span>${team(m[3])}</span></div>`).join('')}` : '<h2>That was the last round</h2><p>Thanks for playing!</p>'}
 <p class="s">Ties go to points difference, then head-to-head.</p></div></section></div>`;
