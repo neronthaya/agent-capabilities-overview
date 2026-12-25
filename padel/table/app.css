@@ -22,4 +22,16 @@ tr.top td{background:#dfff4f;color:#10213f;border-color:#dfff4f}
 .t input{font:700 26px "Barlow Semi Condensed",Barlow,sans-serif;width:100%;height:56px;text-align:center;border:0;border-radius:6px;background:#fff;color:#10213f}
 .msg{background:#dfff4f;color:#10213f;font-weight:600;padding:12px 14px;border-radius:6px;margin:0 0 20px}.msg.bad{background:#ff8a3d}
 .err{color:light-dark(#b3261e,#ffaba3);font-weight:600;min-height:26px}
+.board{display:grid;gap:36px}.latest{margin-top:36px}.latest .s{margin-top:14px}
+nav button{color:#fff;background:transparent;border:1.5px solid #ffffff80;min-height:46px}nav button:hover{background:#ffffff22}
+/* A TV or tablet on its side: both leaderboards fill the screen with no scrolling. --u is one of 20 rows. */
+@media(min-width:900px) and (min-aspect-ratio:11/10){
+.tables{--u:calc((100dvh - 76px)/20.6);height:100dvh;overflow:hidden}
+.tables header{height:60px;padding-block:0;display:flex;align-items:center;justify-content:space-between}.tables h1{font-size:32px}.tables nav{margin:0}.tables nav a,.tables nav button{min-height:44px;font-size:16px}
+.tables .band{padding-inline:clamp(16px,2.4vw,60px)}.tables main{padding-block:8px}
+.tables .board{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(24px,3.5vw,90px)}
+.tables h2{font-size:calc(var(--u)*.86);height:calc(var(--u)*1.2);line-height:calc(var(--u)*1.2)}
+.tables table{margin:0;font-size:calc(var(--u)*.64);line-height:1}.tables tr{height:var(--u)}.tables th,.tables td{padding:0 .5em}.tables th{font-size:calc(var(--u)*.46)}.tables td:nth-child(5){font-size:1.12em}
+.tables .latest{margin-top:calc(var(--u)*.9);font-size:calc(var(--u)*.56)}.tables .res{padding:calc(var(--u)*.22) 0;line-height:1.2}.tables .latest .s{font-size:max(13px,calc(var(--u)*.42))}
+}
 @media(max-width:480px){th,td{padding:9px 4px}table{font-size:16px}th{font-size:13px}}
