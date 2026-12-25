@@ -6,6 +6,8 @@ const TIMES = { 2: '11:15', 3: '11:30', 4: '11:45', 5: '12:00', 6: '12:15', 7: '
 const MATCHES = /*MATCHES*/;
 // Sponsors shown under the Rally leaderboard: name, logo for the light page, logo for dark mode.
 const SPONSORS = /*SPONSORS*/;
+// Made-up scores for a practice run of the winners screen. They are never saved.
+const PRACTICE = '13 11 14 10 9 15|10 14 15 9 12 12 16 8|13 11 10 14 9 15 11 13|14 10 13 11 17 7 12 12|11 13 16 8 10 14 13 11|15 9 12 12 8 16 14 10|11 13 13 11 15 9 10 14';
 const key = m => 'r' + m[0] + 'c' + m[1];
 const isScore = s => !!s && [s.a, s.b].every(n => Number.isInteger(n) && n >= 0 && n <= 99);
 
@@ -21,11 +23,18 @@ function standings(scores) {
   return { main: rank(MAIN), rally: rank(RALLY), played: played.length };
 }
 
+// Who takes prize place i. Players level on everything, head-to-head included, share it.
+function winner(rows, i, prizes) {
+  const me = rows[i], level = x => x.pf === me.pf && x.pa === me.pa && x.h === me.h, tied = rows.filter(level);
+  const names = i === prizes - 1 ? [me, ...rows.slice(prizes).filter(level)] : [me];
+  return { names: names.map(x => x.n), label: (tied.length > 1 ? 'Joint ' : '') + ['1st', '2nd', '3rd'][rows.findIndex(level)], me };
+}
+
 // The whole page. build.js writes this to index.html.
 const pageHtml = (css, js, logo) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>SAPS Social tables</title>
-<meta name="claude:search" content="Live leaderboards for the SAPS padel social on Sunday 27 December, laid out to fill a TV or tablet screen: the Americano leaderboard, the Rally leaderboard and the latest results. Helpers enter scores for each round on a second page and the leaderboards update by themselves. An Americano scoreboard in deep green, gold and cream.">
+<meta name="claude:search" content="Live leaderboards for the SAPS padel social on Sunday 27 December, laid out to fill a TV or tablet screen: the Americano leaderboard, the Rally leaderboard and the latest results. Helpers enter scores for each round on a second page and the leaderboards update by themselves. A winners screen reveals the prize places one at a time on a podium for the presentation. An Americano scoreboard in deep green, gold and cream.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>${css}</style></head><body>
@@ -61,11 +70,34 @@ function start() {
 <h2>Enter scores</h2><p>Enter the points each team scored, then save the round. You can come back and correct any score. To remove a result, clear both boxes and save.</p>
 <div class="cols" style="margin-top:24px">${rounds.map(r => `<section id="round-${r}"><h3>Round ${r}, ${TIMES[r]}</h3>${MATCHES.filter(m => m[0] === r).map(m => `<div class="m"><h3>Court ${m[1]}</h3>${['a', 'b'].map((t, i) => `<div class="t"><label for="${key(m)}-${t}">${team(m[2 + i])}</label><input id="${key(m)}-${t}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-k="${key(m)}" data-t="${t}" value="${val(key(m), t).replace(/\D/g, '')}"></div>`).join('')}</div>`).join('')}<p class="err" id="err-${r}" role="alert"></p><button data-save="${r}">Save round ${r}</button></section>`).join('')}</div>`;
   }
-  const view = () => location.hash === '#scores' ? 'scores' : 'tables';
+  // Winners screen: one tap per step. 0 is the title, then an empty podium and one place at a time for each group, then everyone together.
+  let step = 0, practice = false, tapped = 0;
+  const SHOWS = [['Rally leaderboard', 'rally', 2, 1], ['Americano leaderboard', 'main', 3, 4]], END = 8;
+  const fake = Object.fromEntries(PRACTICE.split('|').flatMap((r, i) => { const n = r.split(' ').map(Number); return n.filter((_, c) => c % 2 === 0).map((a, c) => [`r${i + 2}c${c + 1}`, { a, b: n[2 * c + 1] }]); }));
+  const sponsors = c => `<div class="sponsors"><h3>Thank you to our sponsors</h3><ul>${SPONSORS.map(([n, , dark]) => `<li><img class="${c}" src="${dark}" alt="${n}"></li>`).join('')}</ul></div>`;
+  function winnersView() {
+    if (!loaded && !practice) return warn() || '<p>Loading the scores</p>';
+    const t = standings(practice ? fake : scores), left = MATCHES.length - t.played;
+    const bar = `<div class="bar">${step ? '<button id="back">Back</button>' : '<a href="#tables">Leaderboards</a>'}${practice ? '<span class="tag">Practice run, made-up scores</span>' : ''}${document.fullscreenEnabled && !document.fullscreenElement ? '<button id="full">Full screen</button>' : ''}${step === END ? '<button id="again">Start again</button>' : ''}</div>`;
+    if (!step) return `<div class="stage title">${problem ? warn() : ''}<img class="crest" src="${document.querySelector('.brand img').src}" alt="South Asian Padel Society logo"><h2>And the winners are</h2>
+${t.played ? `<button id="next" class="go">Start</button><p>${left ? `${t.played} of ${MATCHES.length} results are in. Wait for the rest before you start.` : 'All the results are in.'}</p>` : '<p>The winners will be ready here once the scores are in.</p>'}
+${practice ? '' : '<button id="practice">Try a practice run</button>'}${bar}</div>`;
+    if (step === END) return `<div class="stage end"><h2>Congratulations</h2><div class="both">${SHOWS.map(([title, g, prizes]) => `<section><h3>${title}</h3><ol>${Array.from({ length: prizes }, (_, i) => { const w = winner(t[g], i, prizes); return `<li class="p${i + 1}"><b>${w.label}</b><span>${w.names.join(' and ')}</span></li>`; }).join('')}</ol></section>`).join('')}</div>${sponsors('on')}${bar}</div>`;
+    const [title, g, prizes, from] = SHOWS.findLast(x => step >= x[3]), shown = step - from;
+    const order = prizes === 3 ? [1, 0, 2] : [1, 0], first = shown === prizes;
+    return `<div class="stage show"><h2>${title}</h2><div class="podium n${prizes}">${order.map(i => {
+      const open = i >= prizes - shown, now = i === prizes - shown, w = winner(t[g], i, prizes);
+      return `<div class="spot p${i + 1} ${now ? 'new' : ''}"><div class="who">${open ? `<strong>${w.names.join('<br>')}</strong><span>${w.me.pf} points, won ${w.me.w} of ${w.me.p}</span>` : ''}</div><div class="block">${open ? w.label : ['1st', '2nd', '3rd'][i]}</div></div>`; }).join('')}</div>
+<p class="sr" aria-live="polite">${shown ? (w => `${w.label}: ${w.names.join(' and ')}`)(winner(t[g], prizes - shown, prizes)) : ''}</p>
+${first ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 44 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i * 13 % 20) / 14}s;--t:${(i * 97) % 360}deg;--k:${i % 4}"></i>`).join('')}</div>` : ''}
+<button id="next" class="sr-focus">Next</button>${bar}</div>`;
+  }
+  const go = d => { const n = Math.min(END, Math.max(0, step + d)); if (n === step || (d > 0 && Date.now() - tapped < 600)) return; tapped = Date.now(); step = n; if (!step) practice = false; render(true); };
+  const view = () => location.hash === '#scores' ? 'scores' : location.hash === '#winners' ? 'winners' : 'tables';
   function render(force) {
     const v = view(); document.body.className = v;
-    const html = v === 'scores' ? scoresView() : tablesView();
-    $('nav').innerHTML = [['tables', 'Leaderboards'], ['scores', 'Enter scores']].map(([h, l]) => `<a href="#${h}" ${h === v ? 'aria-current="page"' : ''}>${l}</a>`).join('') + (v === 'tables' && document.fullscreenEnabled && !document.fullscreenElement ? '<button id="full">Full screen</button>' : '');
+    const html = v === 'scores' ? scoresView() : v === 'winners' ? winnersView() : tablesView();
+    $('nav').innerHTML = [['tables', 'Leaderboards'], ['scores', 'Enter scores'], ['winners', 'Winners']].map(([h, l]) => `<a href="#${h}" ${h === v ? 'aria-current="page"' : ''}>${l}</a>`).join('') + (v === 'tables' && document.fullscreenEnabled && !document.fullscreenElement ? '<button id="full">Full screen</button>' : '');
     // Never redraw the form under someone who is typing.
     if (!force && v === 'scores' && $('root').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
     if (html !== shown || force) { $('root').innerHTML = html; shown = html; }
@@ -97,16 +129,29 @@ function start() {
   }
   document.oninput = e => { const d = e.target.dataset; if (!d.k) return; e.target.value = e.target.value.replace(/\D/g, ''); (keep.drafts[d.k] ??= {})[d.t] = e.target.value; keep.msg = ''; stash(); };
   document.onclick = async e => {
-    const b = e.target.closest('button'); if (!b || busy) return;
+    const b = e.target.closest('button'); if (busy) return;
+    if (view() === 'winners' && !e.target.closest('a')) {
+      if (b?.id === 'back') return go(-1);
+      if (b?.id === 'again') { step = 0; practice = false; return render(true); }
+      if (b?.id === 'practice') { practice = true; step = 1; tapped = Date.now(); return render(true); }
+      if (b?.id !== 'full' && (step || b?.id === 'next')) return go(1);
+    }
+    if (!b) return;
     if (b.dataset.save) return save(+b.dataset.save);
     if (b.id === 'full') document.documentElement.requestFullscreen().catch(() => b.remove());
   };
+  addEventListener('keydown', e => {
+    if (view() !== 'winners' || e.target.closest?.('button,a') && [' ', 'Enter'].includes(e.key)) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key) && (step || Object.keys(scores).length)) { e.preventDefault(); go(1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
+  });
   document.addEventListener('fullscreenchange', () => render(true));
-  addEventListener('hashchange', () => { keep.msg = ''; stash(); render(true); scrollTo(0, 0); });
+  addEventListener('hashchange', () => { step = 0; practice = false; keep.msg = ''; stash(); render(true); scrollTo(0, 0); });
 
   async function connect(kept) {
     if (kept?.drafts) keep = { drafts: kept.drafts, msg: kept.msg };
-    if (kept?.view === 'scores' && !location.hash) location.hash = 'scores';
+    if (['scores', 'winners'].includes(kept?.view) && !location.hash) history.replaceState(null, '', '#' + kept.view);
+    if (kept?.view === 'winners') { step = kept.step || 0; practice = !!kept.practice; }
     render(true);
     const use = n => window.claude?.use?.(n) ?? null;
     const slow = setTimeout(() => { problem = 'The scores are taking a while to load. Check the connection. This page keeps trying.'; render(); }, 10000);
@@ -120,8 +165,8 @@ function start() {
       take(q); clearTimeout(slow);
     }, () => { clearTimeout(slow); problem = 'The connection was lost. Reload this page.'; render(true); });
   }
-  const hot = window.claude?.hot; hot?.snapshot(() => ({ ...keep, view: view() }));
+  const hot = window.claude?.hot; hot?.snapshot(() => ({ ...keep, view: view(), step, practice }));
   hot?.ready ? hot.ready(connect) : connect(hot?.data);
 }
-if (typeof module !== 'undefined') module.exports = { standings, MATCHES, MAIN, RALLY, key, pageHtml };
+if (typeof module !== 'undefined') module.exports = { standings, winner, MATCHES, MAIN, RALLY, key, pageHtml };
 else start();
