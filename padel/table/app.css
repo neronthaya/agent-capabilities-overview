@@ -59,3 +59,5 @@ nav button{color:#fff;background:transparent;border:1.5px solid #ffffff80;min-he
 @media(prefers-reduced-motion:no-preference){.new .who>*{animation:rise .8s cubic-bezier(.2,.9,.3,1) both}.confetti i{animation:fall 3.4s linear 1 both}}
 @keyframes rise{from{opacity:0;transform:translateY(40%) scale(.8)}}@keyframes fall{0%{opacity:1;transform:rotate(var(--t))}85%{opacity:1}100%{opacity:0;transform:translateY(105dvh) rotate(calc(var(--t) + 620deg))}}
 @media(max-width:480px){.who strong{font-size:23px}}
+.show .crest,.end .crest{position:absolute;left:calc(var(--v)*3);top:calc(var(--v)*3);width:calc(var(--v)*19)}
+@media(max-aspect-ratio:11/10){.show .crest,.end .crest{position:static;width:clamp(96px,calc(var(--v)*24),220px);margin-bottom:12px}.end{gap:16px}}

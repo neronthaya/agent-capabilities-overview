@@ -79,13 +79,14 @@ function start() {
     if (!loaded && !practice) return warn() || '<p>Loading the scores</p>';
     const t = standings(practice ? fake : scores), left = MATCHES.length - t.played;
     const bar = `<div class="bar">${step ? '<button id="back">Back</button>' : '<a href="#tables">Leaderboards</a>'}${practice ? '<span class="tag">Practice run, made-up scores</span>' : ''}${document.fullscreenEnabled && !document.fullscreenElement ? '<button id="full">Full screen</button>' : ''}${step === END ? '<button id="again">Start again</button>' : ''}</div>`;
-    if (!step) return `<div class="stage title">${problem ? warn() : ''}<img class="crest" src="${document.querySelector('.brand img').src}" alt="South Asian Padel Society logo"><h2>And the winners are</h2>
+    const crest = `<img class="crest" src="${document.querySelector('.brand img').src}" alt="South Asian Padel Society logo">`;
+    if (!step) return `<div class="stage title">${problem ? warn() : ''}${crest}<h2>And the winners are</h2>
 ${t.played ? `<button id="next" class="go">Start</button><p>${left ? `${t.played} of ${MATCHES.length} results are in. Wait for the rest before you start.` : 'All the results are in.'}</p>` : '<p>The winners will be ready here once the scores are in.</p>'}
 ${practice ? '' : '<button id="practice">Try a practice run</button>'}${bar}</div>`;
-    if (step === END) return `<div class="stage end"><h2>Congratulations</h2><div class="both">${SHOWS.map(([title, g, prizes]) => `<section><h3>${title}</h3><ol>${Array.from({ length: prizes }, (_, i) => { const w = winner(t[g], i, prizes); return `<li class="p${i + 1}"><b>${w.label}</b><span>${w.names.join(' and ')}</span></li>`; }).join('')}</ol></section>`).join('')}</div>${sponsors('on')}${bar}</div>`;
+    if (step === END) return `<div class="stage end">${crest}<h2>Congratulations</h2><div class="both">${SHOWS.map(([title, g, prizes]) => `<section><h3>${title}</h3><ol>${Array.from({ length: prizes }, (_, i) => { const w = winner(t[g], i, prizes); return `<li class="p${i + 1}"><b>${w.label}</b><span>${w.names.join(' and ')}</span></li>`; }).join('')}</ol></section>`).join('')}</div>${sponsors('on')}${bar}</div>`;
     const [title, g, prizes, from] = SHOWS.findLast(x => step >= x[3]), shown = step - from;
     const order = prizes === 3 ? [1, 0, 2] : [1, 0], first = shown === prizes;
-    return `<div class="stage show"><h2>${title}</h2><div class="podium n${prizes}">${order.map(i => {
+    return `<div class="stage show">${crest}<h2>${title}</h2><div class="podium n${prizes}">${order.map(i => {
       const open = i >= prizes - shown, now = i === prizes - shown, w = winner(t[g], i, prizes);
       return `<div class="spot p${i + 1} ${now ? 'new' : ''}"><div class="who">${open ? `<strong>${w.names.join('<br>')}</strong><span>${w.me.pf} points, won ${w.me.w} of ${w.me.p}</span>` : ''}</div><div class="block">${open ? w.label : ['1st', '2nd', '3rd'][i]}</div></div>`; }).join('')}</div>
 <p class="sr" aria-live="polite">${shown ? (w => `${w.label}: ${w.names.join(' and ')}`)(winner(t[g], prizes - shown, prizes)) : ''}</p>
