@@ -4,6 +4,8 @@ const RALLY = ['Venoth', 'Monisha', 'Harshini', 'Jessica', 'Thushya', 'Luky'];
 const TIMES = { 2: '11:15', 3: '11:30', 4: '11:45', 5: '12:00', 6: '12:15', 7: '12:30', 8: '12:45' };
 // Scored matches: [round, court, team A, team B]. Round 1 is a warm up, so it is not here.
 const MATCHES = /*MATCHES*/;
+// Sponsors shown under the Rally leaderboard: name, and the logo image once build.js finds one in sponsors/.
+const SPONSORS = /*SPONSORS*/;
 const key = m => 'r' + m[0] + 'c' + m[1];
 const isScore = s => !!s && [s.a, s.b].every(n => Number.isInteger(n) && n >= 0 && n <= 99);
 
@@ -41,14 +43,15 @@ function start() {
   const stash = () => { try { sessionStorage.setItem('saps-scores', JSON.stringify(keep)); } catch {} };
   const team = t => t.join(' and '), rounds = Object.keys(TIMES).map(Number);
 
-  const table = (title, rows) => `<h2>${title}</h2><table><thead><tr><th>#</th><th>Player</th><th>Played</th><th>Won</th><th>Points</th><th>Diff</th></tr></thead><tbody>${rows.map((x, i) => `<tr class="${x.p && !i ? 'top' : ''}"><td>${x.p ? i + 1 : '-'}</td><td>${x.n}</td><td>${x.p}</td><td>${x.w}</td><td>${x.pf}</td><td>${x.pf > x.pa ? '+' : x.pf < x.pa ? '−' : ''}${Math.abs(x.pf - x.pa)}</td></tr>`).join('')}</tbody></table>`;
+  const table = (title, rows, prizes) => `<h2>${title}</h2><table><thead><tr><th>#</th><th>Player</th><th>Played</th><th>Won</th><th>Points</th><th>Diff</th></tr></thead><tbody>${rows.map((x, i) => `<tr class="${x.p && i < prizes ? 'top p' + (i + 1) : ''}"><td>${x.p ? i + 1 : '-'}</td><td>${x.n}</td><td>${x.p}</td><td>${x.w}</td><td>${x.pf}</td><td>${x.pf > x.pa ? '+' : x.pf < x.pa ? '−' : ''}${Math.abs(x.pf - x.pa)}</td></tr>`).join('')}</tbody></table>`;
   const warn = () => problem ? `<p class="msg bad" role="alert">${problem}</p>` : '';
   function tablesView() {
     if (!loaded) return warn() || '<p>Loading the scores</p>';
     const t = standings(scores), r = rounds.filter(r => MATCHES.some(m => m[0] === r && isScore(scores[key(m)]))).at(-1);
-    return `${warn()}<div class="board"><section>${table('Americano leaderboard', t.main)}</section><section>${table('Rally leaderboard', t.rally)}
+    return `${warn()}<div class="board"><section>${table('Americano leaderboard', t.main, 3)}</section><section>${table('Rally leaderboard', t.rally, 2)}
 <div class="latest">${r ? `<h2>Round ${r} results</h2>${MATCHES.filter(m => m[0] === r && isScore(scores[key(m)])).map(m => { const s = scores[key(m)]; return `<div class="res"><span class="${s.a > s.b ? 'win' : ''}">${team(m[2])}</span><b>${s.a} - ${s.b}</b><span class="${s.b > s.a ? 'win' : ''}">${team(m[3])}</span></div>`; }).join('')}` : '<h2>First scores after round 2</h2><p>Round 1 is a warm up, so it is not scored.</p>'}
-<p class="s">Ranked by points, then points difference, then head-to-head.</p></div></section></div>`;
+<p class="s">Coloured places win prizes. Ties go to points difference, then head-to-head.</p></div>
+<div class="sponsors"><h3>Thank you to our sponsors</h3><ul>${SPONSORS.map(([n, img]) => `<li>${img ? `<img src="${img}" alt="${n}">` : n}</li>`).join('')}</ul></div></section></div>`;
   }
   const val = (k, t) => keep.drafts[k]?.[t] ?? (isScore(scores[k]) ? String(scores[k][t]) : '');
   function scoresView() {
