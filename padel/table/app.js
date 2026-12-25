@@ -25,7 +25,7 @@ const pageHtml = (css, js, logo) => `<!DOCTYPE html>
 <title>SAPS Social tables</title>
 <meta name="claude:search" content="Live leaderboards for the SAPS padel social on Sunday 27 December, laid out to fill a TV or tablet screen: the Americano leaderboard, the Rally leaderboard and the latest results. Helpers enter scores for each round on a second page and the leaderboards update by themselves. An Americano scoreboard in deep green, gold and cream.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>${css}</style></head><body>
 <header class="band"><div class="brand"><img src="${logo}" alt="South Asian Padel Society logo"><h1>SAPS Social</h1></div><nav id="nav"></nav></header>
 <main class="band" id="root"><p>Loading the scores</p></main>
