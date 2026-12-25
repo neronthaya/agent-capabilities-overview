@@ -4,7 +4,7 @@ const RALLY = ['Venoth', 'Monisha', 'Harshini', 'Jessica', 'Thushya', 'Luky'];
 const TIMES = { 2: '11:15', 3: '11:30', 4: '11:45', 5: '12:00', 6: '12:15', 7: '12:30', 8: '12:45' };
 // Scored matches: [round, court, team A, team B]. Round 1 is a warm up, so it is not here.
 const MATCHES = /*MATCHES*/;
-// Sponsors shown under the Rally leaderboard: name, and the logo image once build.js finds one in sponsors/.
+// Sponsors shown under the Rally leaderboard: name, logo for the light page, logo for dark mode.
 const SPONSORS = /*SPONSORS*/;
 const key = m => 'r' + m[0] + 'c' + m[1];
 const isScore = s => !!s && [s.a, s.b].every(n => Number.isInteger(n) && n >= 0 && n <= 99);
@@ -51,7 +51,7 @@ function start() {
     return `${warn()}<div class="board"><section>${table('Americano leaderboard', t.main, 3)}</section><section>${table('Rally leaderboard', t.rally, 2)}
 <div class="latest">${r ? `<h2>Round ${r} results</h2>${MATCHES.filter(m => m[0] === r && isScore(scores[key(m)])).map(m => { const s = scores[key(m)]; return `<div class="res"><span class="${s.a > s.b ? 'win' : ''}">${team(m[2])}</span><b>${s.a} - ${s.b}</b><span class="${s.b > s.a ? 'win' : ''}">${team(m[3])}</span></div>`; }).join('')}` : '<h2>First scores after round 2</h2><p>Round 1 is a warm up, so it is not scored.</p>'}
 <p class="s">Coloured places win prizes. Ties go to points difference, then head-to-head.</p></div>
-<div class="sponsors"><h3>Thank you to our sponsors</h3><ul>${SPONSORS.map(([n, img]) => `<li>${img ? `<img src="${img}" alt="${n}">` : n}</li>`).join('')}</ul></div></section></div>`;
+<div class="sponsors"><h3>Thank you to our sponsors</h3><ul>${SPONSORS.map(([n, light, dark]) => `<li><img class="lt" src="${light}" alt="${n}"><img class="dk" src="${dark}" alt="${n}"></li>`).join('')}</ul></div></section></div>`;
   }
   const val = (k, t) => keep.drafts[k]?.[t] ?? (isScore(scores[k]) ? String(scores[k][t]) : '');
   function scoresView() {
