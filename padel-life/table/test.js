@@ -1,6 +1,6 @@
 // Run with: node padel-life/table/test.js
 const assert = require('assert'), { standings, MATCHES, PLAYERS, key, all } = require('./build.js');
-assert.equal(all.length, 24); assert.equal(MATCHES.length, 21); assert.equal(PLAYERS.length, 12);
+assert.equal(all.length, 24); assert.equal(MATCHES.length, 24); assert.equal(PLAYERS.length, 12);
 const pairs = {}, opp = {}, id = (a, b) => [a, b].sort().join('+');
 for (let r = 1; r <= 8; r++) {
   const ms = all.filter(m => m[0] === r);

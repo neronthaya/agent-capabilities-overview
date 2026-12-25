@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), at = f => path.join(__dirname, f);
 const src = fs.readFileSync(at('../index.html'), 'utf8');
 const all = JSON.parse(src.match(/const M=(\[[\s\S]*?\]\]);\n/)[1]);
-const rows = '[\n' + all.filter(m => m[0] > 1).map(m => '  ' + JSON.stringify(m)).join(',\n') + '\n]';
+const rows = '[\n' + all.map(m => '  ' + JSON.stringify(m)).join(',\n') + '\n]';
 const js = '\n' + fs.readFileSync(at('app.js'), 'utf8').replace('/*MATCHES*/', () => rows);
 const mod = { exports: {} }; new Function('module', js)(mod);
 fs.writeFileSync(at('index.html'), mod.exports.pageHtml('\n' + fs.readFileSync(at('app.css'), 'utf8'), js));
