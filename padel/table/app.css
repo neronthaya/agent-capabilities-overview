@@ -61,3 +61,7 @@ nav button{color:#fff;background:transparent;border:1.5px solid #ffffff80;min-he
 @media(max-width:480px){.who strong{font-size:23px}}
 .show .crest,.end .crest{position:absolute;left:calc(var(--v)*3);top:calc(var(--v)*3);width:calc(var(--v)*19)}
 @media(max-aspect-ratio:11/10){.show .crest,.end .crest{position:static;width:clamp(96px,calc(var(--v)*24),220px);margin-bottom:12px}.end{gap:16px}}
+.count{font-size:22px}.count b{font:700 40px/1 "Barlow Semi Condensed",Barlow,sans-serif}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:12px}
+.people button{background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:66px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left}.people button:hover{border-color:var(--soft);background:transparent}
+.people b{font-size:18px}.people span{font-size:14px;font-weight:500;color:var(--soft)}.people [aria-pressed=true],.people [aria-pressed=true]:hover{background:var(--turf);border-color:var(--turf);color:#fff}.people [aria-pressed=true] span{color:#fff}

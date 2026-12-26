@@ -34,7 +34,7 @@ function winner(rows, i, prizes) {
 const pageHtml = (css, js, logo) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>SAPS Social tables</title>
-<meta name="claude:search" content="Live leaderboards for the SAPS padel social on Sunday 27 December, laid out to fill a TV or tablet screen: the Americano leaderboard, the Rally leaderboard and the latest results. Helpers enter scores for each round on a second page and the leaderboards update by themselves. A winners screen reveals the prize places one at a time on a podium for the presentation. An Americano scoreboard in deep green, gold and cream.">
+<meta name="claude:search" content="Live leaderboards for the SAPS padel social on Sunday 27 December, laid out to fill a TV or tablet screen: the Americano leaderboard, the Rally leaderboard and the latest results. Helpers check players in as they arrive and enter scores for each round on their own pages, and the leaderboards update by themselves. A winners screen reveals the prize places one at a time on a podium for the presentation. An Americano scoreboard in deep green, gold and cream.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>${css}</style></head><body>
@@ -70,6 +70,28 @@ function start() {
 <h2>Enter scores</h2><p>Enter the points each team scored, then save the round. You can come back and correct any score. To remove a result, clear both boxes and save.</p>
 <div class="cols" style="margin-top:24px">${rounds.map(r => `<section id="round-${r}"><h3>Round ${r}, ${TIMES[r]}</h3>${MATCHES.filter(m => m[0] === r).map(m => `<div class="m"><h3>Court ${m[1]}</h3>${['a', 'b'].map((t, i) => `<div class="t"><label for="${key(m)}-${t}">${team(m[2 + i])}</label><input id="${key(m)}-${t}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-k="${key(m)}" data-t="${t}" value="${val(key(m), t).replace(/\D/g, '')}"></div>`).join('')}</div>`).join('')}<p class="err" id="err-${r}" role="alert"></p><button data-save="${r}">Save round ${r}</button></section>`).join('')}</div>`;
   }
+  // Check in: one saved record per player who has arrived, so helpers never overwrite each other.
+  let here = {}, hereLoaded = false, hereNote = '', saving = new Set();
+  const pid = n => n.toLowerCase().replace(' ', '-'), clock = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  function checkinView() {
+    if (editor === null || (editor && !hereLoaded && !problem)) return '<p>Checking your access and loading the list</p>';
+    if (!editor) return '<h2>You cannot check people in yet</h2><p>Sign in to Claude with the email address the organiser invited, then open this link again. If you have not been invited, send the organiser your email address.</p>';
+    const all = [...MAIN, ...RALLY], away = all.filter(n => !here[pid(n)]).sort(), n = all.length - away.length;
+    return `${warn()}<h2>Check in</h2><p class="count"><b>${n} of ${all.length}</b> here</p>
+<p>${away.length ? 'Tap a name when they arrive. Tap again to undo.' : 'Everyone is here. Tap a name to undo.'}</p>
+<p class="err" role="alert">${hereNote}</p>
+<div class="cols">${[['Americano group', MAIN], ['Rally group', RALLY]].map(([title, g]) => `<section><h3>${title}, ${g.filter(x => here[pid(x)]).length} of ${g.length}</h3><div class="people">${[...g].sort().map(x => { const at = here[pid(x)]; return `<button id="in-${pid(x)}" data-in="${pid(x)}" aria-pressed="${!!at}" ${saving.has(pid(x)) ? 'disabled' : ''}><b>${x}</b><span>${saving.has(pid(x)) ? 'Saving' : at ? '✓ ' + clock(at) : 'Not here yet'}</span></button>`; }).join('')}</div></section>`).join('')}</div>
+${away.length && n ? `<h3 style="margin-top:32px">Still to arrive</h3><p>${away.join(', ')}</p>` : ''}`;
+  }
+  async function toggleHere(id) {
+    if (saving.has(id)) return;
+    const was = here[id], at = Date.now(), name = [...MAIN, ...RALLY].find(n => pid(n) === id);
+    saving.add(id); hereNote = ''; render(true);
+    try { const d = db.doc('checkins/' + id); await (was ? d.delete() : d.set({ at })); if (was) delete here[id]; else here[id] = at; }
+    catch (e) { hereNote = `${name} was not saved (${e?.code || 'unknown error'}). Check the connection and tap again.`; }
+    saving.delete(id); render(true); $('in-' + id)?.focus({ preventScroll: true });
+  }
+
   // Winners screen: one tap per step. 0 is the title, then an empty podium and one place at a time for each group, then everyone together.
   let step = 0, practice = false, tapped = 0;
   const SHOWS = [['Rally leaderboard', 'rally', 2, 1], ['Americano leaderboard', 'main', 3, 4]], END = 8;
@@ -94,11 +116,11 @@ ${first ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 44 },
 <button id="next" class="sr-focus">Next</button>${bar}</div>`;
   }
   const go = d => { const n = Math.min(END, Math.max(0, step + d)); if (n === step || (d > 0 && Date.now() - tapped < 600)) return; tapped = Date.now(); step = n; if (!step) practice = false; render(true); };
-  const view = () => location.hash === '#scores' ? 'scores' : location.hash === '#winners' ? 'winners' : 'tables';
+  const view = () => location.hash === '#scores' ? 'scores' : location.hash === '#winners' ? 'winners' : location.hash === '#checkin' ? 'checkin' : 'tables';
   function render(force) {
     const v = view(); document.body.className = v;
-    const html = v === 'scores' ? scoresView() : v === 'winners' ? winnersView() : tablesView();
-    $('nav').innerHTML = [['tables', 'Leaderboards'], ['scores', 'Enter scores'], ['winners', 'Winners']].map(([h, l]) => `<a href="#${h}" ${h === v ? 'aria-current="page"' : ''}>${l}</a>`).join('') + (v === 'tables' && document.fullscreenEnabled && !document.fullscreenElement ? '<button id="full">Full screen</button>' : '');
+    const html = v === 'scores' ? scoresView() : v === 'winners' ? winnersView() : v === 'checkin' ? checkinView() : tablesView();
+    $('nav').innerHTML = [['tables', 'Leaderboards'], ['checkin', 'Check in'], ['scores', 'Enter scores'], ['winners', 'Winners']].map(([h, l]) => `<a href="#${h}" ${h === v ? 'aria-current="page"' : ''}>${l}</a>`).join('') + (v === 'tables' && document.fullscreenEnabled && !document.fullscreenElement ? '<button id="full">Full screen</button>' : '');
     // Never redraw the form under someone who is typing.
     if (!force && v === 'scores' && $('root').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
     if (html !== shown || force) { $('root').innerHTML = html; shown = html; }
@@ -138,6 +160,7 @@ ${first ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 44 },
       if (b?.id !== 'full' && (step || b?.id === 'next')) return go(1);
     }
     if (!b) return;
+    if (b.dataset.in) return toggleHere(b.dataset.in);
     if (b.dataset.save) return save(+b.dataset.save);
     if (b.id === 'full') document.documentElement.requestFullscreen().catch(() => b.remove());
   };
@@ -151,7 +174,7 @@ ${first ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 44 },
 
   async function connect(kept) {
     if (kept?.drafts) keep = { drafts: kept.drafts, msg: kept.msg };
-    if (['scores', 'winners'].includes(kept?.view) && !location.hash) history.replaceState(null, '', '#' + kept.view);
+    if (['scores', 'winners', 'checkin'].includes(kept?.view) && !location.hash) history.replaceState(null, '', '#' + kept.view);
     if (kept?.view === 'winners') { step = kept.step || 0; practice = !!kept.practice; }
     render(true);
     const use = n => window.claude?.use?.(n) ?? null;
@@ -160,6 +183,11 @@ ${first ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 44 },
     editor = !!(db && user && await user.canEdit());
     if (!db) { clearTimeout(slow); problem = 'Sign in to Claude to see the scores, then reload this page.'; return render(); }
     render();
+    if (editor) db.collection('checkins').onSnapshot(q => {
+      if (q.metadata.fromCache) return;
+      const ids = [...MAIN, ...RALLY].map(pid);
+      here = Object.fromEntries(q.docs.filter(d => ids.includes(d.id) && Number.isFinite(d.data().at)).map(d => [d.id, d.data().at])); hereLoaded = true; render();
+    }, () => { problem = 'The connection was lost. Reload this page.'; render(true); });
     db.collection('scores').onSnapshot(q => {
       if (q.metadata.fromCache) return;
       if (busy) { missed = q; return; }
