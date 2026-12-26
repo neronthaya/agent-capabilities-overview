@@ -65,3 +65,7 @@ nav button{color:#fff;background:transparent;border:1.5px solid #ffffff80;min-he
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:12px}
 .people button{background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:66px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left}.people button:hover{border-color:var(--soft);background:transparent}
 .people b{font-size:18px}.people span{font-size:14px;font-weight:500;color:var(--soft)}.people [aria-pressed=true],.people [aria-pressed=true]:hover{background:var(--turf);border-color:var(--turf);color:#fff}.people [aria-pressed=true] span{color:#fff}
+/* The fourth sponsor has a very wide logo: a wider column on big screens, its own row on phones. */
+.sponsors ul{grid-template-columns:1fr 1fr 1fr 1.9fr}.sponsors li:nth-child(4) img{width:100%}
+.end .sponsors{width:min(100%,calc(var(--v)*135))}
+@media(max-width:700px){.sponsors ul,.end .sponsors ul{grid-template-columns:repeat(3,minmax(0,1fr))}.sponsors li:nth-child(4),.end .sponsors li:nth-child(4){grid-column:1/-1;height:58px}.sponsors li:nth-child(4) img{width:min(100%,280px)}}

@@ -5,7 +5,7 @@ const all = JSON.parse(src.match(/const M=(\[[\s\S]*?\]\]);\n/)[1]);
 const rows = '[\n' + all.filter(m => m[0] > 1).map(m => '  ' + JSON.stringify(m)).join(',\n') + '\n]';
 // Each logo has a clear background and two versions: sponsors/<file>-light for the cream page, -dark for dark mode.
 const TYPES = { svg: 'image/svg+xml', png: 'image/png' };
-const sponsors = [['ViboraVault', 'viboravault.png'], ['Tenzing', 'tenzing.svg'], ['Moonshot Padel', 'moonshot.png']].map(([name, file]) => {
+const sponsors = [['ViboraVault', 'viboravault.png'], ['Tenzing', 'tenzing.svg'], ['Moonshot Padel', 'moonshot.png'], ['Casuarina Tree', 'casuarina.png']].map(([name, file]) => {
   const [base, ext] = file.split('.');
   return [name, ...['light', 'dark'].map(v => `data:${TYPES[ext]};base64,` + fs.readFileSync(at(`sponsors/${base}-${v}.${ext}`)).toString('base64'))];
 });
