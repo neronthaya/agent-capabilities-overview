@@ -1,5 +1,5 @@
 // First names, in the order used to split exact ties (the ranking on the Players tab).
-const MAIN = ['Uday', 'Saagar', 'Jay Jay', 'Keeran', 'Nitharsan', 'Praveen', 'Dirosan', 'Shiyan', 'Anojan', 'Kapilan', 'Ajeg', 'Cynthujan', 'Shovethan', 'Juvan', 'Arravin', 'Safia', 'Hanu', 'Kathirraj'];
+const MAIN = ['Uday', 'Saagar', 'Jay Jay', 'Keeran', 'Nitharsan', 'Praveen', 'Dirosan', 'Shiyan', 'Anojan', 'Kapilan', 'Eshokh', 'Cynthujan', 'Shovethan', 'Juvan', 'Arravin', 'Safia', 'Hanu', 'Kathirraj'];
 const RALLY = ['Venoth', 'Monisha', 'Harshini', 'Jessica', 'Thushya', 'Luky'];
 const TIMES = { 2: '11:15', 3: '11:30', 4: '11:45', 5: '12:00', 6: '12:15', 7: '12:30', 8: '12:45' };
 // Scored matches: [round, court, team A, team B]. Round 1 is a warm up, so it is not here.
