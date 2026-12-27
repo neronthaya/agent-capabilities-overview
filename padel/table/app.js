@@ -1,6 +1,8 @@
 // First names, in the order used to split exact ties (the ranking on the Players tab).
 const MAIN = ['Uday', 'Saagar', 'Jay Jay', 'Keeran', 'Nitharsan', 'Praveen', 'Dirosan', 'Shiyan', 'Anojan', 'Kapilan', 'Eshokh', 'Cynthujan', 'Shovethan', 'Juvan', 'Arravin', 'Safia', 'Hanu', 'Kathirraj'];
 const RALLY = ['Venoth', 'Monisha', 'Harshini', 'Jessica', 'Thushya', 'Luky'];
+// Not on the day. Stand-ins played their matches, so they stay in the fixtures but not on the leaderboards or podium.
+const ABSENT = ['Harshini', 'Venoth', 'Arravin', 'Anojan'];
 const TIMES = { 2: '11:15', 3: '11:30', 4: '11:45', 5: '12:00', 6: '12:15', 7: '12:30', 8: '12:45' };
 // Scored matches: [round, court, team A, team B]. Round 1 is a warm up, so it is not here.
 const MATCHES = /*MATCHES*/;
@@ -18,8 +20,8 @@ function standings(scores) {
   const sides = m => { const s = scores[key(m)]; return [[m[2], m[3], s.a, s.b], [m[3], m[2], s.b, s.a]]; };
   for (const m of played) for (const [us, , f, g] of sides(m)) for (const n of us) { const x = st[n]; x.p++; x.pf += f; x.pa += g; if (f > g) x.w++; }
   for (const m of played) for (const [us, them, f, g] of sides(m)) for (const n of us) for (const o of them)
-    if (st[n].pf === st[o].pf && st[n].pa === st[o].pa) st[n].h += Math.sign(f - g);
-  const rank = g => g.map(n => st[n]).sort((x, y) => y.pf - x.pf || (y.pf - y.pa) - (x.pf - x.pa) || y.h - x.h || x.i - y.i);
+    if (!ABSENT.includes(o) && st[n].pf === st[o].pf && st[n].pa === st[o].pa) st[n].h += Math.sign(f - g);
+  const rank = g => g.filter(n => !ABSENT.includes(n)).map(n => st[n]).sort((x, y) => y.pf - x.pf || (y.pf - y.pa) - (x.pf - x.pa) || y.h - x.h || x.i - y.i);
   return { main: rank(MAIN), rally: rank(RALLY), played: played.length };
 }
 
@@ -197,5 +199,5 @@ ${first ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 44 },
   const hot = window.claude?.hot; hot?.snapshot(() => ({ ...keep, view: view(), step, practice }));
   hot?.ready ? hot.ready(connect) : connect(hot?.data);
 }
-if (typeof module !== 'undefined') module.exports = { standings, winner, MATCHES, MAIN, RALLY, key, pageHtml };
+if (typeof module !== 'undefined') module.exports = { standings, winner, MATCHES, MAIN, RALLY, ABSENT, key, pageHtml };
 else start();
