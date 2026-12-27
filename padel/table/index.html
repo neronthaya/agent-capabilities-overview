@@ -85,6 +85,8 @@ const MAIN = ['Uday', 'Saagar', 'Jay Jay', 'Keeran', 'Nitharsan', 'Praveen', 'Di
 const RALLY = ['Venoth', 'Monisha', 'Arthie', 'Jessica', 'Thushya', 'Luky'];
 // Not on the day. Stand-ins played their matches, so they stay in the fixtures but not on the leaderboards or podium.
 const ABSENT = ['Venoth', 'Anojan'];
+// Places set by the organiser, whatever the points say.
+const PLACED = { Arthie: 3 };
 const TIMES = { 2: '11:15', 3: '11:30', 4: '11:45', 5: '12:00', 6: '12:15', 7: '12:30', 8: '12:45' };
 // Scored matches: [round, court, team A, team B]. Round 1 is a warm up, so it is not here.
 const MATCHES = [
@@ -132,7 +134,8 @@ function standings(scores) {
   for (const m of played) for (const [us, them, f, g] of sides(m)) for (const n of us) for (const o of them)
     if (!ABSENT.includes(o) && st[n].pf === st[o].pf && st[n].pa === st[o].pa) st[n].h += Math.sign(f - g);
   const rank = g => g.filter(n => !ABSENT.includes(n)).map(n => st[n]).sort((x, y) => y.pf - x.pf || (y.pf - y.pa) - (x.pf - x.pa) || y.h - x.h || x.i - y.i);
-  return { main: rank(MAIN), rally: rank(RALLY), played: played.length };
+  const place = rows => { for (const n in PLACED) { const i = rows.findIndex(x => x.n === n); if (i >= 0) rows.splice(PLACED[n] - 1, 0, rows.splice(i, 1)[0]); } return rows; };
+  return { main: place(rank(MAIN)), rally: place(rank(RALLY)), played: played.length };
 }
 
 // Who takes prize place i. Players level on everything, head-to-head included, share it.
@@ -309,6 +312,6 @@ ${first ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 44 },
   const hot = window.claude?.hot; hot?.snapshot(() => ({ ...keep, view: view(), step, practice }));
   hot?.ready ? hot.ready(connect) : connect(hot?.data);
 }
-if (typeof module !== 'undefined') module.exports = { standings, winner, MATCHES, MAIN, RALLY, ABSENT, key, pageHtml };
+if (typeof module !== 'undefined') module.exports = { standings, winner, MATCHES, MAIN, RALLY, ABSENT, PLACED, key, pageHtml };
 else start();
 </script></body></html>
