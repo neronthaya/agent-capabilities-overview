@@ -1,7 +1,9 @@
 // Run with: node padel/table/build.js   Writes index.html.
 const fs = require('fs'), path = require('path'), at = f => path.join(__dirname, f);
 const src = fs.readFileSync(at('../index.html'), 'utf8');
-const all = JSON.parse(src.match(/const M=(\[[\s\S]*?\]\]);\n/)[1]);
+// Stand-ins who took over a player's place on the day. The schedule page keeps the original names.
+const STAND_INS = { Harshini: 'Arthie', Arravin: 'Nirushan' };
+const all = JSON.parse(src.match(/const M=(\[[\s\S]*?\]\]);\n/)[1], (k, v) => STAND_INS[v] || v);
 const rows = '[\n' + all.filter(m => m[0] > 1).map(m => '  ' + JSON.stringify(m)).join(',\n') + '\n]';
 // Each logo has a clear background and two versions: sponsors/<file>-light for the cream page, -dark for dark mode.
 const TYPES = { svg: 'image/svg+xml', png: 'image/png' };

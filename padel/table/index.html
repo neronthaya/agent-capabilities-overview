@@ -81,37 +81,37 @@ nav button{color:#fff;background:transparent;border:1.5px solid #ffffff80;min-he
 <main class="band" id="root"><p>Loading the scores</p></main>
 <script>
 // First names, in the order used to split exact ties (the ranking on the Players tab).
-const MAIN = ['Uday', 'Saagar', 'Jay Jay', 'Keeran', 'Nitharsan', 'Praveen', 'Dirosan', 'Shiyan', 'Anojan', 'Kapilan', 'Eshokh', 'Cynthujan', 'Shovethan', 'Juvan', 'Arravin', 'Safia', 'Hanu', 'Kathirraj'];
-const RALLY = ['Venoth', 'Monisha', 'Harshini', 'Jessica', 'Thushya', 'Luky'];
+const MAIN = ['Uday', 'Saagar', 'Jay Jay', 'Keeran', 'Nitharsan', 'Praveen', 'Dirosan', 'Shiyan', 'Anojan', 'Kapilan', 'Eshokh', 'Cynthujan', 'Shovethan', 'Juvan', 'Nirushan', 'Safia', 'Hanu', 'Kathirraj'];
+const RALLY = ['Venoth', 'Monisha', 'Arthie', 'Jessica', 'Thushya', 'Luky'];
 // Not on the day. Stand-ins played their matches, so they stay in the fixtures but not on the leaderboards or podium.
-const ABSENT = ['Harshini', 'Venoth', 'Arravin', 'Anojan'];
+const ABSENT = ['Venoth', 'Anojan'];
 const TIMES = { 2: '11:15', 3: '11:30', 4: '11:45', 5: '12:00', 6: '12:15', 7: '12:30', 8: '12:45' };
 // Scored matches: [round, court, team A, team B]. Round 1 is a warm up, so it is not here.
 const MATCHES = [
   [2,1,["Anojan","Jay Jay"],["Eshokh","Saagar"]],
   [2,2,["Uday","Praveen"],["Keeran","Nitharsan"]],
-  [2,3,["Dirosan","Arravin"],["Shiyan","Kapilan"]],
+  [2,3,["Dirosan","Nirushan"],["Shiyan","Kapilan"]],
   [3,1,["Kathirraj","Anojan"],["Juvan","Kapilan"]],
   [3,2,["Uday","Eshokh"],["Saagar","Shovethan"]],
-  [3,3,["Safia","Hanu"],["Arravin","Cynthujan"]],
+  [3,3,["Safia","Hanu"],["Nirushan","Cynthujan"]],
   [3,4,["Dirosan","Jay Jay"],["Shiyan","Nitharsan"]],
-  [4,1,["Harshini","Cynthujan"],["Jessica","Juvan"]],
+  [4,1,["Arthie","Cynthujan"],["Jessica","Juvan"]],
   [4,2,["Jay Jay","Praveen"],["Keeran","Uday"]],
   [4,3,["Venoth","Thushya"],["Shovethan","Monisha"]],
   [4,4,["Luky","Hanu"],["Safia","Kathirraj"]],
   [5,1,["Shovethan","Juvan"],["Kapilan","Eshokh"]],
   [5,2,["Jay Jay","Uday"],["Saagar","Praveen"]],
-  [5,3,["Nitharsan","Hanu"],["Arravin","Shiyan"]],
+  [5,3,["Nitharsan","Hanu"],["Nirushan","Shiyan"]],
   [5,4,["Safia","Keeran"],["Dirosan","Anojan"]],
   [6,1,["Venoth","Dirosan"],["Kathirraj","Juvan"]],
-  [6,2,["Arravin","Anojan"],["Eshokh","Shiyan"]],
-  [6,3,["Harshini","Kapilan"],["Monisha","Cynthujan"]],
+  [6,2,["Nirushan","Anojan"],["Eshokh","Shiyan"]],
+  [6,3,["Arthie","Kapilan"],["Monisha","Cynthujan"]],
   [6,4,["Thushya","Luky"],["Jessica","Safia"]],
   [7,1,["Eshokh","Shovethan"],["Cynthujan","Kathirraj"]],
   [7,2,["Nitharsan","Praveen"],["Saagar","Jay Jay"]],
-  [7,3,["Kapilan","Uday"],["Keeran","Arravin"]],
+  [7,3,["Kapilan","Uday"],["Keeran","Nirushan"]],
   [7,4,["Dirosan","Shiyan"],["Anojan","Hanu"]],
-  [8,1,["Monisha","Harshini"],["Jessica","Luky"]],
+  [8,1,["Monisha","Arthie"],["Jessica","Luky"]],
   [8,2,["Praveen","Keeran"],["Saagar","Nitharsan"]],
   [8,3,["Venoth","Shovethan"],["Hanu","Cynthujan"]],
   [8,4,["Safia","Juvan"],["Thushya","Kathirraj"]]
