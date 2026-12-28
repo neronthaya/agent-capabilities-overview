@@ -37,4 +37,6 @@ for (const o of options(base, ratings, 'Venoth')) { const cap = +(o.name.match(/
   assert.notEqual(suggest(small, { ...r, F: .5 }, 'Gone')[0].cover, 'F'); // too far below the match
   const x = suggest(small, { ...r, D: 4, E: 4, F: .9 }, 'Gone')[0]; assert(x.uneven && x.cover !== 'F'); // still not the beginner when nobody fits
 }
+// Warm-up matches are not game time; the intro session is. Everyone starts level on this event.
+for (const out of plain.players) for (const x of suggest(base, ratings, out)) assert.equal(x.before, 75);
 console.log('All checks passed');

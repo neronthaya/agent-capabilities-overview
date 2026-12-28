@@ -4,7 +4,7 @@
 // The recommended option follows the organiser's rule:
 // 1. Suitable level: the two teams stay within GAP of each other, and the cover player is no more than LEVEL below the
 //    average of the other three, so a beginner is not put in an advanced match.
-// 2. Game time: if a suitable player has noticeably less court time (a full round or more), they go first.
+// 2. Game time: if a suitable player has noticeably less game time (a full round or more), they go first.
 // 3. Then the fairest match, sharing cover around, and the shortest run without a break.
 // If nobody is suitable, a wider gap is accepted before a player out of their depth, and the match is marked as uneven.
 const { apply } = require('./build.js');
@@ -16,9 +16,9 @@ const longest = l => { let best = 0, k = 0; for (let r = 1; r <= Math.max(...l);
 function suggest(event, ratings, out, { most = Infinity } = {}) {
   const e = apply(event), rate = n => { if (!(n in ratings)) throw Error('No rating for ' + n); return ratings[n]; };
   const people = e.players.filter(n => n !== out), rounds = Object.fromEntries(people.map(n => [n, e.matches.filter(m => on(m).includes(n)).map(m => m[0])]));
-  // Court time besides matches: the intro sessions, and half a round for a warm-up swap.
-  const extra = n => (e.intro?.players.includes(n) ? e.intro.rounds.length : 0) + (e.warmUpSwap?.courts[n] ? .5 : 0);
-  const minutes = Object.fromEntries(people.map(n => [n, (rounds[n].length + extra(n)) * ROUND]));
+  // Game time is scored matches plus the intro session. Warm-up matches and warm-up swaps do not count.
+  const scored = r => !e.warmUp.includes(r);
+  const minutes = Object.fromEntries(people.map(n => [n, (rounds[n].filter(scored).length + (e.intro?.players.includes(n) ? e.intro.rounds.length : 0)) * ROUND]));
   const choose = free => {
     let ok = free.filter(x => x.gap <= GAP + 1e-9 && x.below <= LEVEL + 1e-9); const uneven = !ok.length;
     if (uneven) {
@@ -40,13 +40,13 @@ function suggest(event, ratings, out, { most = Infinity } = {}) {
   (function pick(i, chosen) {
     if (i < slots.length) return slots[i].options.forEach(o => pick(i + 1, [...chosen, o]));
     const add = {}; chosen.forEach((o, k) => (add[o.n] ??= []).push(slots[k].round));
-    const names = Object.keys(add), time = names.map(n => rounds[n].length + extra(n) + add[n].length), runs = names.map(n => longest([...rounds[n], ...add[n]]));
+    const names = Object.keys(add), time = names.map(n => minutes[n] + add[n].filter(scored).length * ROUND), runs = names.map(n => longest([...rounds[n], ...add[n]]));
     if (Math.max(...runs) > most) return;
     const score = [sum(names.map(n => add[n].length ** 2)), Math.max(...time), sum(time.map(t => t * t)) / names.length, Math.max(...runs), sum(runs), sum(chosen.map(o => o.gap))];
     const d = best ? score.map((x, k) => x - best.score[k]).find(x => Math.abs(x) > 1e-9) ?? 0 : -1;
     if (d < 0) best = { score, chosen, names, time, runs };
   })(0, []);
-  return best && slots.map((s, i) => { const { n, gap } = best.chosen[i], k = best.names.indexOf(n); return { round: s.round, court: s.court, cover: n, mate: s.mate, against: s.other, gap: +gap.toFixed(2), minutes: best.time[k] * ROUND, before: minutes[n], uneven: s.uneven, inARow: best.runs[k], options: s.free.map(x => x.n + ' ' + x.gap.toFixed(1)) }; });
+  return best && slots.map((s, i) => { const { n, gap } = best.chosen[i], k = best.names.indexOf(n); return { round: s.round, court: s.court, cover: n, mate: s.mate, against: s.other, gap: +gap.toFixed(2), minutes: best.time[k], before: minutes[n], uneven: s.uneven, inARow: best.runs[k], options: s.free.map(x => x.n + ' ' + x.gap.toFixed(1)) }; });
 }
 // Different ways to cover: the organiser's rule, then each shorter limit on rounds in a row that is possible.
 function options(event, ratings, out) {
