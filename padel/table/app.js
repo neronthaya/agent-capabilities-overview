@@ -3,8 +3,8 @@ const MAIN = ['Uday', 'Saagar', 'Jay Jay', 'Keeran', 'Nitharsan', 'Praveen', 'Di
 const RALLY = ['Venoth', 'Monisha', 'Arthie', 'Jessica', 'Thushya', 'Luky'];
 // Not on the day. Stand-ins played their matches, so they stay in the fixtures but not on the leaderboards or podium.
 const ABSENT = ['Venoth', 'Anojan'];
-// Places set by the organiser, whatever the points say.
-const PLACED = { Arthie: 3 };
+// Points added or taken off by the organiser. Match scores are not changed, and the table marks these players.
+const ADJUST = { Arthie: -16 };
 const TIMES = { 2: '11:15', 3: '11:30', 4: '11:45', 5: '12:00', 6: '12:15', 7: '12:30', 8: '12:45' };
 // Scored matches: [round, court, team A, team B]. Round 1 is a warm up, so it is not here.
 const MATCHES = /*MATCHES*/;
@@ -21,11 +21,11 @@ function standings(scores) {
   const played = MATCHES.filter(m => isScore(scores[key(m)]));
   const sides = m => { const s = scores[key(m)]; return [[m[2], m[3], s.a, s.b], [m[3], m[2], s.b, s.a]]; };
   for (const m of played) for (const [us, , f, g] of sides(m)) for (const n of us) { const x = st[n]; x.p++; x.pf += f; x.pa += g; if (f > g) x.w++; }
+  for (const n in ADJUST) if (st[n].p) st[n].pf += ADJUST[n];
   for (const m of played) for (const [us, them, f, g] of sides(m)) for (const n of us) for (const o of them)
     if (!ABSENT.includes(o) && st[n].pf === st[o].pf && st[n].pa === st[o].pa) st[n].h += Math.sign(f - g);
   const rank = g => g.filter(n => !ABSENT.includes(n)).map(n => st[n]).sort((x, y) => y.pf - x.pf || (y.pf - y.pa) - (x.pf - x.pa) || y.h - x.h || x.i - y.i);
-  const place = rows => { for (const n in PLACED) { const i = rows.findIndex(x => x.n === n); if (i >= 0) rows.splice(PLACED[n] - 1, 0, rows.splice(i, 1)[0]); } return rows; };
-  return { main: place(rank(MAIN)), rally: place(rank(RALLY)), played: played.length };
+  return { main: rank(MAIN), rally: rank(RALLY), played: played.length };
 }
 
 // Who takes prize place i. Players level on everything, head-to-head included, share it.
@@ -57,14 +57,14 @@ function start() {
   const stash = () => { try { sessionStorage.setItem('saps-scores', JSON.stringify(keep)); } catch {} };
   const team = t => t.join(' and '), rounds = Object.keys(TIMES).map(Number);
 
-  const table = (title, rows, prizes) => `<h2>${title}</h2><table><thead><tr><th>#</th><th>Player</th><th>Played</th><th>Won</th><th>Points</th><th>Diff</th></tr></thead><tbody>${rows.map((x, i) => `<tr class="${x.p && i < prizes ? 'top p' + (i + 1) : ''}"><td>${x.p ? i + 1 : '-'}</td><td>${x.n}</td><td>${x.p}</td><td>${x.w}</td><td>${x.pf}</td><td>${x.pf > x.pa ? '+' : x.pf < x.pa ? '−' : ''}${Math.abs(x.pf - x.pa)}</td></tr>`).join('')}</tbody></table>`;
+  const table = (title, rows, prizes) => `<h2>${title}</h2><table><thead><tr><th>#</th><th>Player</th><th>Played</th><th>Won</th><th>Points</th><th>Diff</th></tr></thead><tbody>${rows.map((x, i) => `<tr class="${x.p && i < prizes ? 'top p' + (i + 1) : ''}"><td>${x.p ? i + 1 : '-'}</td><td>${x.n}${x.p && ADJUST[x.n] ? '*' : ''}</td><td>${x.p}</td><td>${x.w}</td><td>${x.pf}</td><td>${x.pf > x.pa ? '+' : x.pf < x.pa ? '−' : ''}${Math.abs(x.pf - x.pa)}</td></tr>`).join('')}</tbody></table>`;
   const warn = () => problem ? `<p class="msg bad" role="alert">${problem}</p>` : '';
   function tablesView() {
     if (!loaded) return warn() || '<p>Loading the scores</p>';
     const t = standings(scores), r = rounds.filter(r => MATCHES.some(m => m[0] === r && isScore(scores[key(m)]))).at(-1);
     return `${warn()}<div class="board"><section>${table('Americano leaderboard', t.main, 3)}</section><section>${table('Rally leaderboard', t.rally, 2)}
 <div class="latest">${r ? `<h2>Round ${r} results</h2>${MATCHES.filter(m => m[0] === r && isScore(scores[key(m)])).map(m => { const s = scores[key(m)]; return `<div class="res"><span class="${s.a > s.b ? 'win' : ''}">${team(m[2])}</span><b>${s.a} - ${s.b}</b><span class="${s.b > s.a ? 'win' : ''}">${team(m[3])}</span></div>`; }).join('')}` : '<h2>First scores after round 2</h2><p>Round 1 is a warm up, so it is not scored.</p>'}
-<p class="s">Coloured places win prizes. Ties go to points difference, then head-to-head.</p></div>
+<p class="s">Coloured places win prizes. Ties go to points difference, then head-to-head.${t.rally.concat(t.main).some(x => x.p && ADJUST[x.n]) ? ' * Points adjusted by the organiser.' : ''}</p></div>
 <div class="sponsors"><h3>Thank you to our sponsors</h3><ul>${SPONSORS.map(([n, light, dark]) => `<li><img class="lt" src="${light}" alt="${n}"><img class="dk" src="${dark}" alt="${n}"></li>`).join('')}</ul></div></section></div>`;
   }
   const val = (k, t) => keep.drafts[k]?.[t] ?? (isScore(scores[k]) ? String(scores[k][t]) : '');
@@ -202,5 +202,5 @@ ${first ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 44 },
   const hot = window.claude?.hot; hot?.snapshot(() => ({ ...keep, view: view(), step, practice }));
   hot?.ready ? hot.ready(connect) : connect(hot?.data);
 }
-if (typeof module !== 'undefined') module.exports = { standings, winner, MATCHES, MAIN, RALLY, ABSENT, PLACED, key, pageHtml };
+if (typeof module !== 'undefined') module.exports = { standings, winner, MATCHES, MAIN, RALLY, ABSENT, ADJUST, key, pageHtml };
 else start();
