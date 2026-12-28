@@ -24,6 +24,8 @@ function apply(event) {
     if (e.intro && e.intro.rounds.every(hit)) e.intro.players = uniq(e.intro.players.map(swap));
     if (e.warmUpSwap && hit(1) && e.warmUpSwap.courts[c.out]) { const k = e.warmUpSwap.courts[c.out]; delete e.warmUpSwap.courts[c.out]; if (!e.matches.some(m => m[0] === 1 && onCourt(m).includes(c.in))) e.warmUpSwap.courts[c.in] = k; }
   }
+  // Covering a whole warm-up match replaces that player's warm-up swap.
+  if (e.warmUpSwap) for (const m of e.matches) if (m[0] === 1) for (const n of onCourt(m)) if (m[4].some(x => x[1] === n)) delete e.warmUpSwap.courts[n];
   for (let r = 1; r <= last; r++) {
     const ms = e.matches.filter(m => m[0] === r), intro = e.intro?.rounds.includes(r);
     // Everyone with somewhere to be this round: matches, the intro session and warm-up swaps. Capitals and spaces are ignored.
