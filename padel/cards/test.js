@@ -11,10 +11,13 @@ e = go({ out: 'Luky', in: 'Asha', from: 6 }); assert.deepEqual(on(e, 'Luky'), [4
 e = go({ out: 'Venoth', in: 'Uday', rounds: [6] }, { out: 'Venoth', in: 'Saagar', rounds: [4] }, { out: 'Venoth', in: 'Jay Jay', rounds: [8] });
 assert.deepEqual(e.gone, { Venoth: ['Uday', 'Saagar', 'Jay Jay'] }); assert.equal(on(e, 'Uday').length, on(plain, 'Uday').length + 1);
 // A stand-in replaced in turn, and a player who turns up after all.
-e = go({ out: 'Harshini', in: 'Arthie' }, { out: 'Arthie', in: 'Asha' }); assert.deepEqual(e.matches.flatMap(m => m[4])[0], ['Harshini', 'Asha']);
+e = go({ out: 'Harshini', in: 'Arthie' }, { out: 'Arthie', in: 'Asha' }); assert.deepEqual(e.matches.flatMap(m => m[4])[0], ['Harshini', 'Asha', false]);
 e = go({ out: 'Harshini', in: 'Arthie' }, { out: 'Arthie', in: 'Harshini' }); assert.deepEqual(e.matches, plain.matches); assert.deepEqual(e.gone, {});
 // Mistakes stop the build.
 assert.throws(() => go({ out: 'Jay Jay', in: 'Uday' }), /two places/); assert.throws(() => go({ out: 'Nobody', in: 'Uday' }), /no matches/);
 // Someone covered round by round is also taken off the intro list.
 assert(!go({ out: 'Venoth', in: 'Nitharsan', rounds: [4] }, { out: 'Venoth', in: 'Praveen', rounds: [6] }, { out: 'Venoth', in: 'Kapilan', rounds: [8] }).intro.players.includes('Venoth'));
+// A player already in the draw is covering; a newcomer is not.
+e = go({ out: 'Venoth', in: 'Uday', rounds: [6] }, { out: 'Harshini', in: 'Arthie' });
+assert.deepEqual(e.matches.flatMap(m => m[4]).map(s => s[1] + s[2]).sort(), ['Arthiefalse', 'Arthiefalse', 'Arthiefalse', 'Udaytrue']);
 console.log('All checks passed');

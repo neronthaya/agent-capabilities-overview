@@ -33,6 +33,8 @@ function apply(event) {
   e.players = playing.sort((a, b) => a.localeCompare(b));
   e.gone = Object.fromEntries(planned.filter(n => !playing.includes(n)).map(n => [n, uniq(took[n] || [])]));
   if (e.intro) e.intro.players = e.intro.players.filter(n => !e.gone[n]);
+  // Someone already in the draw is only covering, so those points are not theirs. A newcomer takes over the place and its points.
+  for (const m of e.matches) m[4] = m[4].map(([out, inn]) => [out, inn, planned.includes(inn)]);
   delete e.changes; return e;
 }
 

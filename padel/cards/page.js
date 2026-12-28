@@ -7,7 +7,7 @@ const day=n=>T.slice(0,N).map((t,i)=>{
   const r=i+1,m=M.find(m=>m[0]===r&&[...m[2],...m[3]].includes(n));
   if(m){const mine=m[2].includes(n)?m[2]:m[3],opp=mine===m[2]?m[3]:m[2];
     // Changed: someone else in this match is a stand-in, or this player is the stand-in.
-    return{r,t,c:m[1],with:mine.find(x=>x!==n),opp,warm:isWarm(r),swaps:m[4]||[]}}
+    return{r,t,c:m[1],with:mine.find(x=>x!==n),opp,warm:isWarm(r),swaps:m[4]||[],cover:m[4]?.find(s=>s[1]===n&&s[2])?.[0]}}
   if(E.intro?.rounds.includes(r)&&E.intro.players.includes(n))return{r,t,c:E.intro.court,intro:1};
   if(r===1&&E.warmUpSwap?.courts[n])return{r,t,c:E.warmUpSwap.courts[n],swap:1};
   return{r,t}});
@@ -22,7 +22,7 @@ const rounds=l=>'round'+(l.length>1?'s ':' ')+and(l);
 function notes(d){
   const by={};
   for(const x of d)for(const[out,inn]of x.swaps||[])(by[out+'|'+inn]??=[]).push(x.r);
-  return Object.entries(by).map(([k,r])=>{const[out,inn]=k.split('|');return inn===me?`<b>You are standing in for ${out}</b> in ${rounds(r)}.`:`<b>${inn} is in for ${out}</b> in your ${rounds(r)} match${r.length>1?'es':''}.`});
+  return Object.entries(by).sort((a,b)=>b[0].endsWith('|'+me)-a[0].endsWith('|'+me)).map(([k,r])=>{const[out,inn]=k.split('|');return inn===me?d.some(x=>x.cover===out)?`<b>You are covering for ${out}</b> in ${rounds(r)}.${r.every(isWarm)?'':' Those points do not count towards your total.'}`:`<b>You are standing in for ${out}</b> in ${rounds(r)}. Your points count.`:`<b>${inn} is in for ${out}</b> in your ${rounds(r)} match${r.length>1?'es':''}.`});
 }
 function draw(){
   const now=Date.now(),cur=E.trial?at:now<START?0:Math.floor((now-START)/LEN)+1; // more than N once finished
@@ -33,8 +33,8 @@ function draw(){
     $('minebox').hidden=!!gone;
     $('when').textContent=gone?'':!n?'That was your last match. Thanks for playing!':(n.r===cur?'On now: ':cur?'Next: ':'First up: ')+`court ${n.c} ${n.r===cur?'until '+T[n.r]:'at '+(n.swap?E.warmUpSwap.time:n.t)}`;
     const sw=n&&n.swap&&M.find(m=>m[0]===1&&m[1]===n.c);
-    $('court').innerHTML=!n||gone?'':n.intro?intro:sw?court(sw[2],sw[3])+'<p>Warm-up swap: come on for one of these players halfway through.</p>':court([me,n.with],n.opp);
-    $('mine').innerHTML=d.map(x=>{const back=d.find(y=>y.r>x.r&&y.c);return`<li class="${x.c?'':'off'} ${x.r<cur?'past':''}"><span class="time">${x.t}</span><div><b>${x.intro?'Intro to Padel':x.swap?'Warm-up swap, '+E.warmUpSwap.time:x.c?'With '+x.with:'Break'}</b>${x.r===cur?' <span class="now">Now</span>':''}${x.swaps?.length?' <span class="new">Changed</span>':''}<div class="s">${x.intro?'Learn the basics before your matches':x.swap?'Swap in for one player halfway through. Not scored.':x.c?`Against ${and(x.opp)}${x.warm?'. Warm up, not scored.':''}`:back?'Back on at '+back.t:'No more matches'}</div></div>${x.c?`<span class="ct">Court ${x.c}</span>`:''}</li>`}).join('');
+    $('court').innerHTML=!n||gone?'':n.intro?intro:sw?court(sw[2],sw[3])+'<p>Warm-up swap: come on for one of these players halfway through.</p>':court([me,n.with],n.opp)+(n.cover?`<p><b>Cover match for ${n.cover}.</b>${n.warm?'':' These points do not count towards your total.'}</p>`:'');
+    $('mine').innerHTML=d.map(x=>{const back=d.find(y=>y.r>x.r&&y.c);return`<li class="${x.c?'':'off'} ${x.r<cur?'past':''}"><span class="time">${x.t}</span><div><b>${x.intro?'Intro to Padel':x.swap?'Warm-up swap, '+E.warmUpSwap.time:x.c?'With '+x.with:'Break'}</b>${x.r===cur?' <span class="now">Now</span>':''}${x.cover?' <span class="cov">Cover</span>':x.swaps?.length?' <span class="new">Changed</span>':''}<div class="s">${x.intro?'Learn the basics before your matches':x.swap?'Swap in for one player halfway through. Not scored.':x.c?`Against ${and(x.opp)}${x.warm?'. Warm up, not scored.':''}${x.cover?`<br><b>Covering for ${x.cover}.${x.warm?'':' Points do not count for you.'}</b>`:''}`:back?'Back on at '+back.t:'No more matches'}</div></div>${x.c?`<span class="ct">Court ${x.c}</span>`:''}</li>`}).join('');
   }
   const nm=n=>n===me?`<mark>${n}</mark>`:n;
   $('all').innerHTML=T.slice(0,N).map((t,i)=>`<section class="${i+1<cur?'past':''}"><h3>${t} Round ${i+1}${isWarm(i+1)?', warm up':''}${i+1===cur?' <span class="now">Now</span>':''}</h3><ol>${M.filter(m=>m[0]===i+1).map(m=>`<li><span class="ct">Court ${m[1]}</span><span>${and(m[2].map(nm))} <span class="s">v</span> ${and(m[3].map(nm))}${m[4]?.length?' <span class="new">Changed</span>':''}</span></li>`).join('')}${E.intro?.rounds.includes(i+1)?`<li><span class="ct">Court ${E.intro.court}</span><span>Intro to Padel: ${E.intro.players.map(nm).join(', ')}</span></li>`:''}</ol></section>`).join('');

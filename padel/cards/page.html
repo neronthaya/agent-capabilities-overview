@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>SAPS player cards</title>
-<meta name="claude:search" content="Player cards for a SAPS padel social, one link for everyone. Tap your first name to open your own card with your court, partner, opponents and breaks for every round, and your next match drawn on a green padel court. Shows when it was last updated and marks matches that changed after a no-show. A digital replacement for printed fixture cards or a match timetable.">
+<meta name="claude:search" content="Player cards for a SAPS padel social, one link for everyone. Tap your first name to open your own card with your court, partner, opponents and breaks for every round, and your next match drawn on a green padel court. Shows when it was last updated and marks matches that changed after a no-show or that a player is only covering. A digital replacement for printed fixture cards or a match timetable.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
@@ -38,6 +38,7 @@ ol{list-style:none;margin:0;padding:0}
 .up{font-size:15px;color:#e3bd7a;margin-top:10px}.trial{background:#e3bd7a;color:#0f332b;font-weight:500;padding-block:10px}.trial label{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.trial select{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:6px;border:1.5px solid #0f332b;background:#fefaf2;color:#0f332b;padding:4px 8px}.trial :focus-visible{outline-color:#0f332b}
 #note{background:#fefaf2;color:#0f332b;border-radius:6px;padding:12px 14px;margin-top:16px}#note p{margin:0}#note p+p{margin-top:6px}
 .new{font-weight:600;border:1.5px solid #bb9250;padding:0 6px;border-radius:3px;font-size:14px;white-space:nowrap}
+.cov{font-weight:600;background:#e3bd7a;color:#0f332b;padding:1px 7px;border-radius:3px;font-size:14px;white-space:nowrap}.s b{color:var(--ink);font-weight:600}
 </style></head><body>
 <div class="band trial" id="trial" hidden><label for="at"><b>Trial run.</b> Show the cards as they look <select id="at"></select></label></div>
 <header class="band">
