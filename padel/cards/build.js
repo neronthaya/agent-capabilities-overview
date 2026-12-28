@@ -5,7 +5,7 @@ const uniq = l => [...new Set(l)];
 
 function apply(event) {
   const e = structuredClone(event), last = e.times.length - 1, onCourt = m => [...m[2], ...m[3]];
-  const planned = uniq([...e.matches.flatMap(onCourt), ...(e.intro?.players || [])]), took = {};
+  const planned = uniq([...e.matches.flatMap(onCourt), ...(e.intro?.players || [])]), took = {}, place = {}; // place: whose spot a newcomer took over
   for (const m of e.matches) m[4] = [];
   for (const c of e.changes) {
     if (!c.out || !c.in) throw Error('A change needs "out" and "in"');
@@ -20,6 +20,7 @@ function apply(event) {
     }
     if (!found) throw Error(`${c.out} has no matches to hand over`);
     (took[c.out] ??= []).push(c.in);
+    if (!planned.includes(c.in)) place[c.in] ??= place[c.out] ?? c.out;
     if (e.intro && e.intro.rounds.every(hit)) e.intro.players = uniq(e.intro.players.map(swap));
     if (e.warmUpSwap && hit(1) && e.warmUpSwap.courts[c.out]) { const k = e.warmUpSwap.courts[c.out]; delete e.warmUpSwap.courts[c.out]; if (!e.matches.some(m => m[0] === 1 && onCourt(m).includes(c.in))) e.warmUpSwap.courts[c.in] = k; }
   }
@@ -33,8 +34,9 @@ function apply(event) {
   e.players = playing.sort((a, b) => a.localeCompare(b));
   e.gone = Object.fromEntries(planned.filter(n => !playing.includes(n)).map(n => [n, uniq(took[n] || [])]));
   if (e.intro) e.intro.players = e.intro.players.filter(n => !e.gone[n]);
-  // Someone already in the draw is only covering, so those points are not theirs. A newcomer takes over the place and its points.
-  for (const m of e.matches) m[4] = m[4].map(([out, inn]) => [out, inn, planned.includes(inn)]);
+  // Someone already in the draw is only covering, so those points are not theirs. A newcomer takes over one
+  // player's place and its points; any match they play for someone else is cover too.
+  for (const m of e.matches) m[4] = m[4].map(([out, inn]) => [out, inn, planned.includes(inn) || place[inn] !== out]);
   delete e.changes; return e;
 }
 

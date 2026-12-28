@@ -20,6 +20,10 @@ assert(!go({ out: 'Venoth', in: 'Nitharsan', rounds: [4] }, { out: 'Venoth', in:
 // A player already in the draw is covering; a newcomer is not.
 e = go({ out: 'Venoth', in: 'Uday', rounds: [6] }, { out: 'Harshini', in: 'Arthie' });
 assert.deepEqual(e.matches.flatMap(m => m[4]).map(s => s[1] + s[2]).sort(), ['Arthiefalse', 'Arthiefalse', 'Arthiefalse', 'Udaytrue']);
+// A newcomer keeps the points of the place they took, but only covers for anyone else.
+e = go({ out: 'Arravin', in: 'Nirushan' }, { out: 'Venoth', in: 'Nirushan', rounds: [8] });
+assert.deepEqual(e.matches.filter(m => m[4].length).map(m => m[0] + ':' + m[4][0][2]), ['1:false', '2:false', '3:false', '5:false', '6:false', '7:false', '8:true']);
+e = go({ out: 'Harshini', in: 'Arthie' }, { out: 'Arthie', in: 'Asha' }); assert(e.matches.flatMap(m => m[4]).every(s => !s[2]));
 // Cover: free that round and a suitable level unless nobody is. Made-up ratings.
 const { suggest, options } = require('./cover.js'), ratings = Object.fromEntries(plain.players.map((p, i) => [p, 1 + (i * 7 % 24) / 8]));
 for (const out of plain.players) {
