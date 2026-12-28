@@ -26,9 +26,9 @@
  "changes": [
   {"out": "Harshini", "in": "Arthie"},
   {"out": "Arravin", "in": "Nirushan"},
-  {"out": "Venoth", "in": "Anojan", "rounds": [4]},
+  {"out": "Venoth", "in": "Kapilan", "rounds": [4]},
   {"out": "Venoth", "in": "Hanu", "rounds": [6]},
-  {"out": "Venoth", "in": "Kapilan", "rounds": [8]}
+  {"out": "Venoth", "in": "Nirushan", "rounds": [8]}
  ],
  "matches": [
   [1, 1, ["Juvan", "Eshokh"], ["Kathirraj", "Shovethan"]],
