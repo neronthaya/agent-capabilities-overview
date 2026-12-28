@@ -2,24 +2,38 @@
 // Run with: node padel/cards/cover.js <ratings.json> <Name>   Ratings are private: keep that file out of this repository.
 // Prints the options with their trade-offs. The organiser picks one before anything goes in event.json.
 // The recommended option follows the organiser's rule:
-// 1. Fair match first: only players who leave the two teams within CLOSE of the most even option are considered.
-// 2. Then game time: share the extra games so nobody plays far more than the rest, then avoid long runs without a break.
+// 1. Suitable level: the two teams stay within GAP of each other, and the cover player is no more than LEVEL below the
+//    average of the other three, so a beginner is not put in an advanced match.
+// 2. Game time: if a suitable player has noticeably less court time (a full round or more), they go first.
+// 3. Then the fairest match, sharing cover around, and the shortest run without a break.
+// If nobody is suitable, a wider gap is accepted before a player out of their depth, and the match is marked as uneven.
 const { apply } = require('./build.js');
-const CLOSE = 0.5;
+const GAP = 1.5, LEVEL = 1, CLOSE = 0.5, ROUND = 15;
 const on = m => [...m[2], ...m[3]], sum = l => l.reduce((a, b) => a + b, 0);
 const longest = l => { let best = 0, k = 0; for (let r = 1; r <= Math.max(...l); r++) { k = l.includes(r) ? k + 1 : 0; best = Math.max(best, k); } return best; };
 
 // most: the longest run of rounds without a break a cover player may end up with.
-function suggest(event, ratings, out, { most = Infinity, close = CLOSE } = {}) {
+function suggest(event, ratings, out, { most = Infinity } = {}) {
   const e = apply(event), rate = n => { if (!(n in ratings)) throw Error('No rating for ' + n); return ratings[n]; };
   const people = e.players.filter(n => n !== out), rounds = Object.fromEntries(people.map(n => [n, e.matches.filter(m => on(m).includes(n)).map(m => m[0])]));
   // Court time besides matches: the intro sessions, and half a round for a warm-up swap.
   const extra = n => (e.intro?.players.includes(n) ? e.intro.rounds.length : 0) + (e.warmUpSwap?.courts[n] ? .5 : 0);
+  const minutes = Object.fromEntries(people.map(n => [n, (rounds[n].length + extra(n)) * ROUND]));
+  const choose = free => {
+    let ok = free.filter(x => x.gap <= GAP + 1e-9 && x.below <= LEVEL + 1e-9); const uneven = !ok.length;
+    if (uneven) {
+      // Accept a wider gap before putting someone out of their depth; if everyone would be, take those nearest the level.
+      const lowest = Math.max(LEVEL, Math.min(...free.map(x => x.below))) + 1e-9, able = free.filter(x => x.below <= lowest); // free is sorted by gap
+      ok = able.filter(x => x.gap <= able[0].gap + CLOSE);
+    }
+    const least = Math.min(...ok.map(x => minutes[x.n])); ok = ok.filter(x => minutes[x.n] < least + ROUND);
+    const best = Math.min(...ok.map(x => x.gap)); return { options: ok.filter(x => x.gap <= best + CLOSE + 1e-9), uneven };
+  };
   const slots = e.matches.filter(m => on(m).includes(out)).map(m => {
     const mine = m[2].includes(out) ? m[2] : m[3], other = mine === m[2] ? m[3] : m[2], mate = mine.find(n => n !== out);
-    const free = people.filter(n => !rounds[n].includes(m[0]) && longest([...rounds[n], m[0]]) <= most).map(n => ({ n, gap: Math.abs(rate(n) + rate(mate) - sum(other.map(rate))) })).sort((a, b) => a.gap - b.gap);
+    const free = people.filter(n => !rounds[n].includes(m[0]) && longest([...rounds[n], m[0]]) <= most).map(n => ({ n, gap: Math.abs(rate(n) + rate(mate) - sum(other.map(rate))), below: sum([mate, ...other].map(rate)) / 3 - rate(n) })).sort((a, b) => a.gap - b.gap);
     if (!free.length) return null;
-    return { round: m[0], court: m[1], mate, other, options: free.filter(x => x.gap <= free[0].gap + close), free };
+    return { round: m[0], court: m[1], mate, other, ...choose(free), free };
   });
   if (slots.includes(null)) return null;
   let best = null;
@@ -28,15 +42,15 @@ function suggest(event, ratings, out, { most = Infinity, close = CLOSE } = {}) {
     const add = {}; chosen.forEach((o, k) => (add[o.n] ??= []).push(slots[k].round));
     const names = Object.keys(add), time = names.map(n => rounds[n].length + extra(n) + add[n].length), runs = names.map(n => longest([...rounds[n], ...add[n]]));
     if (Math.max(...runs) > most) return;
-    const score = [Math.max(...time), sum(names.map(n => add[n].length ** 2)), sum(time.map(t => t * t)) / names.length, Math.max(...runs), sum(runs), sum(chosen.map(o => o.gap))];
+    const score = [sum(names.map(n => add[n].length ** 2)), Math.max(...time), sum(time.map(t => t * t)) / names.length, Math.max(...runs), sum(runs), sum(chosen.map(o => o.gap))];
     const d = best ? score.map((x, k) => x - best.score[k]).find(x => Math.abs(x) > 1e-9) ?? 0 : -1;
     if (d < 0) best = { score, chosen, names, time, runs };
   })(0, []);
-  return best && slots.map((s, i) => { const { n, gap } = best.chosen[i], k = best.names.indexOf(n); return { round: s.round, court: s.court, cover: n, mate: s.mate, against: s.other, gap: +gap.toFixed(2), games: best.time[k], inARow: best.runs[k], options: s.free.map(x => x.n + ' ' + x.gap.toFixed(1)) }; });
+  return best && slots.map((s, i) => { const { n, gap } = best.chosen[i], k = best.names.indexOf(n); return { round: s.round, court: s.court, cover: n, mate: s.mate, against: s.other, gap: +gap.toFixed(2), minutes: best.time[k] * ROUND, before: minutes[n], uneven: s.uneven, inARow: best.runs[k], options: s.free.map(x => x.n + ' ' + x.gap.toFixed(1)) }; });
 }
-// Different ways to cover, fairest first: the organiser's rule, then each shorter limit on rounds in a row that is possible.
+// Different ways to cover: the organiser's rule, then each shorter limit on rounds in a row that is possible.
 function options(event, ratings, out) {
-  const list = [{ name: 'Fairest matches (recommended)', plan: suggest(event, ratings, out) }];
+  const list = [{ name: 'Recommended', plan: suggest(event, ratings, out) }];
   for (let most = Math.max(...list[0].plan.map(x => x.inARow)) - 1; most > 0; most--) {
     const plan = suggest(event, ratings, out, { most }); if (!plan) break;
     list.push({ name: `No more than ${most} rounds in a row`, plan });

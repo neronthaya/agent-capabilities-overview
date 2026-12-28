@@ -20,12 +20,21 @@ assert(!go({ out: 'Venoth', in: 'Nitharsan', rounds: [4] }, { out: 'Venoth', in:
 // A player already in the draw is covering; a newcomer is not.
 e = go({ out: 'Venoth', in: 'Uday', rounds: [6] }, { out: 'Harshini', in: 'Arthie' });
 assert.deepEqual(e.matches.flatMap(m => m[4]).map(s => s[1] + s[2]).sort(), ['Arthiefalse', 'Arthiefalse', 'Arthiefalse', 'Udaytrue']);
-// Cover: free that round, close to the fairest option, and the extra games are shared out. Made-up ratings.
+// Cover: free that round and a suitable level unless nobody is. Made-up ratings.
 const { suggest, options } = require('./cover.js'), ratings = Object.fromEntries(plain.players.map((p, i) => [p, 1 + (i * 7 % 24) / 8]));
 for (const out of plain.players) {
   const got = suggest(base, ratings, out); assert.deepEqual(got.map(x => x.round), on(plain, out));
-  for (const x of got) { assert(!on(plain, x.cover).includes(x.round) && x.cover !== out); assert(x.gap <= +x.options[0].split(' ').at(-1) + .56); }
+  for (const x of got) { assert(!on(plain, x.cover).includes(x.round) && x.cover !== out); assert(x.uneven || x.gap <= 1.5); }
   go(...got.map(x => ({ out, in: x.cover, rounds: [x.round] })));
 }
 for (const o of options(base, ratings, 'Venoth')) { const cap = +(o.name.match(/\d+/) || [99])[0]; assert(o.plan.every(x => x.inARow <= cap)); go(...o.plan.map(x => ({ out: 'Venoth', in: x.cover, rounds: [x.round] }))); }
+// Less game time goes first, but only at a suitable level.
+{
+  const small = { times: ['1', '2', '3', '4', '5'], warmUp: [], changes: [], matches: [
+    [1, 1, ['Gone', 'A'], ['B', 'C']], [2, 1, ['D', 'E'], ['A', 'B']], [3, 1, ['D', 'E'], ['C', 'B']], [4, 1, ['D', 'E'], ['F', 'A']]] };
+  const r = { Gone: 2, A: 2, B: 2, C: 2, D: 2, E: 2 };
+  assert.equal(suggest(small, { ...r, F: 1.2 }, 'Gone')[0].cover, 'F'); // two rounds less than D and E, and close enough
+  assert.notEqual(suggest(small, { ...r, F: .5 }, 'Gone')[0].cover, 'F'); // too far below the match
+  const x = suggest(small, { ...r, D: 4, E: 4, F: .9 }, 'Gone')[0]; assert(x.uneven && x.cover !== 'F'); // still not the beginner when nobody fits
+}
 console.log('All checks passed');
