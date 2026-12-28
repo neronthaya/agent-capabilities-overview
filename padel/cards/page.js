@@ -24,14 +24,20 @@ function notes(d){
   for(const x of d)if(x.cover)(by[x.cover]??=[]).push(x.r);
   return Object.entries(by).map(([out,r])=>`<b>You are covering for ${out}</b> in ${rounds(r)}.${r.every(isWarm)?'':' Those points do not count towards your total.'}`);
 }
+// The round being played: 0 before the start, more than N once finished. Works on any phone, whatever its time zone.
+const round=()=>E.trial?at:Date.now()<START?0:Math.min(N+1,Math.floor((Date.now()-START)/LEN)+1);
+let shown=-1;
 function draw(){
-  const now=Date.now(),cur=E.trial?at:now<START?0:Math.floor((now-START)/LEN)+1; // more than N once finished
+  const cur=shown=round();
   $('pick').hidden=!!me;$('next').hidden=$('minebox').hidden=!me;$('info').hidden=!!me;
   if(me){
     const gone=E.gone[me],d=day(me),n=d.find(x=>x.c&&x.r>=cur),msg=gone?[`<b>You are down as not playing.</b> ${gone.length?and(gone)+(gone.length>1?' have':' has')+' taken your matches. ':''}If that is wrong, tell the organiser.`]:notes(d);
     $('who').textContent=me;$('note').hidden=!msg.length;$('note').innerHTML=msg.map(x=>`<p>${x}</p>`).join('');
     $('minebox').hidden=!!gone;
-    $('when').textContent=gone?'':!n?'That was your last match. Thanks for playing!':(n.r===cur?'On now: ':cur?'Next: ':'First up: ')+`court ${n.c} ${n.r===cur?'until '+T[n.r]:'at '+(n.swap?E.warmUpSwap.time:n.t)}`;
+    const play=n&&n.r===cur,rest=n&&cur&&!play,then=n&&d.find(x=>x.c&&x.r>n.r),where=x=>`court ${x.c} at ${x.swap?E.warmUpSwap.time:x.t}`;
+    $('when').textContent=gone?'':!n?'That was your last match. Thanks for playing!':play?(n.swap?`Now: go to court ${n.c}`:`Now: you are on court ${n.c}`):rest?'Now: you are resting':`First up: ${where(n)}`;
+    $('then').textContent=gone||!n?'':play?(n.intro?'Intro to Padel':n.swap?'Come on '+E.warmUpSwap.time:`With ${n.with}, against ${and(n.opp)}`)+`, until ${T[n.r]}.`+(then?then.r===n.r+1?then.c===n.c?` Then stay on court ${n.c} for the next round.`:` Then go straight to ${where(then)}.`:` Then you rest until ${then.t}.`:' This is your last match.'):rest?`Next: ${where(n)}${n.with?', with '+n.with:''}.`:n.with?`With ${n.with}, against ${and(n.opp)}.`:'';
+    $('court').style.opacity=rest?.45:1; // resting: the court shown is the next one, not where to be now
     const sw=n&&n.swap&&M.find(m=>m[0]===1&&m[1]===n.c);
     $('court').innerHTML=!n||gone?'':n.intro?intro:sw?court(sw[2],sw[3])+'<p>Warm-up swap: come on for one of these players halfway through.</p>':court([me,n.with],n.opp)+(n.cover?`<p><b>Cover match for ${n.cover}.</b>${n.warm?'':' These points do not count towards your total.'}</p>`:'');
     $('mine').innerHTML=d.map(x=>{const back=d.find(y=>y.r>x.r&&y.c);return`<li class="${x.c?'':'off'} ${x.r<cur?'past':''}"><span class="time">${x.t}</span><div><b>${x.intro?'Intro to Padel':x.swap?'Warm-up swap, '+E.warmUpSwap.time:x.c?'With '+x.with:'Break'}</b>${x.r===cur?' <span class="now">Now</span>':''}${x.cover?' <span class="cov">Cover</span>':''}<div class="s">${x.intro?'Learn the basics before your matches':x.swap?'Swap in for one player halfway through. Not scored.':x.c?`Against ${and(x.opp)}${x.warm?'. Warm up, not scored.':''}${x.cover?`<br><b>Covering for ${x.cover}.${x.warm?'':' Points do not count for you.'}</b>`:''}`:back?'Back on at '+back.t:'No more matches'}</div></div>${x.c?`<span class="ct">Court ${x.c}</span>`:''}</li>`}).join('');
@@ -45,12 +51,17 @@ const load=()=>{try{return localStorage.getItem(KEY)}catch{}};
 const find=s=>[...E.players,...Object.keys(E.gone)].find(n=>slug(n)===s)||null;
 $('name').textContent=E.name;$('day').textContent=E.when;$('venue').textContent=E.venue;$('address').textContent=E.address;
 $('map').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(E.venue+', '+E.address);
-$('up').textContent=`Updated ${E.updated}. Reload before each round to be sure you have the latest.`;
-$('trial').hidden=!E.trial;$('at').innerHTML=['before the start',...T.slice(0,N).map((t,i)=>`in round ${i+1}, ${t}`),'after the last match'].map((x,i)=>`<option value="${i}">${x}</option>`).join('');
-$('at').onchange=e=>{at=+e.target.value;draw()};
+$('up').textContent=`Updated ${E.updated}. This card moves on by itself each round. Reload it to check for fixture changes.`;
+$('trial').hidden=!E.trial;$('at').innerHTML='<option value="play">automatically, 8 seconds a round</option>'+['before the start',...T.slice(0,N).map((t,i)=>`in round ${i+1}, ${t}`),'after the last match'].map((x,i)=>`<option value="${i}">${x}</option>`).join('');
+let playing;
+$('at').onchange=e=>{clearInterval(playing);if(e.target.value==='play'){at=0;playing=setInterval(()=>{at>N?clearInterval(playing):at++;tick()},8000)}else at=+e.target.value;draw()};
+$('at').value='0';
 $('names').innerHTML=E.players.map(n=>`<button id="p-${slug(n)}">${n}</button>`).join('');
 $('names').onclick=e=>{const b=e.target.closest('button');if(b){me=find(b.id.slice(2));save(slug(me));location.hash=slug(me);draw();$('change').focus({preventScroll:true});scrollTo(0,0)}};
 $('change').onclick=()=>{me=null;save('');location.hash='everyone';draw();$('names').firstChild.focus()};
 addEventListener('hashchange',()=>{const f=find(location.hash.slice(1));if(f!==me){me=f;draw()}});
 me=find(location.hash.slice(1))||(location.hash==='#everyone'?null:find(load()));
-draw();setInterval(draw,30000);
+draw();
+// Move on as soon as a new round starts, and again when the phone is unlocked or the page is reopened.
+const tick=()=>{if(round()!==shown)draw()};
+setInterval(tick,1000);document.addEventListener('visibilitychange',tick);addEventListener('pageshow',tick);
