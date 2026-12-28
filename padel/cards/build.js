@@ -32,6 +32,7 @@ function apply(event) {
   const playing = uniq(e.matches.flatMap(onCourt));
   e.players = playing.sort((a, b) => a.localeCompare(b));
   e.gone = Object.fromEntries(planned.filter(n => !playing.includes(n)).map(n => [n, uniq(took[n] || [])]));
+  if (e.intro) e.intro.players = e.intro.players.filter(n => !e.gone[n]);
   delete e.changes; return e;
 }
 

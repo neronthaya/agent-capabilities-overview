@@ -23,7 +23,13 @@
    "Kapilan": 3
   }
  },
- "changes": [],
+ "changes": [
+  {"out": "Harshini", "in": "Arthie"},
+  {"out": "Arravin", "in": "Nirushan"},
+  {"out": "Venoth", "in": "Nitharsan", "rounds": [4]},
+  {"out": "Venoth", "in": "Praveen", "rounds": [6]},
+  {"out": "Venoth", "in": "Kapilan", "rounds": [8]}
+ ],
  "matches": [
   [1, 1, ["Juvan", "Eshokh"], ["Kathirraj", "Shovethan"]],
   [1, 2, ["Cynthujan", "Saagar"], ["Uday", "Safia"]],

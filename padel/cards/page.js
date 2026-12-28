@@ -2,7 +2,7 @@
 const M=E.matches,T=E.times,N=T.length-1,START=Date.parse(E.start),LEN=9e5;
 const $=i=>document.getElementById(i),slug=n=>n.toLowerCase().replace(/ /g,'-');
 let me=null,at=0; // at: the round being previewed in a trial, 0 before the start
-const and=l=>l.join(' and '),isWarm=r=>E.warmUp.includes(r);
+const and=l=>l.length>2?l.slice(0,-1).join(', ')+' and '+l.at(-1):l.join(' and '),isWarm=r=>E.warmUp.includes(r);
 const day=n=>T.slice(0,N).map((t,i)=>{
   const r=i+1,m=M.find(m=>m[0]===r&&[...m[2],...m[3]].includes(n));
   if(m){const mine=m[2].includes(n)?m[2]:m[3],opp=mine===m[2]?m[3]:m[2];
@@ -18,7 +18,7 @@ const court=(a,b)=>`<svg viewBox="0 0 400 206" role="img" aria-label="${a.join('
 ${[...a,...b].map((n,i)=>{const x=i<2?103:297,y=i%2?152:55;return(n===me?`<rect x="${x-60}" y="${y-19}" width="120" height="38" rx="19" fill="#e3bd7a"/>`:`<rect x="${x-60}" y="${y-19}" width="120" height="38" rx="19" fill="#083a30"/>`)+`<text x="${x}" y="${y+8}"${n===me?' style="fill:#0f332b"':''}>${n}</text>`}).join('')}
 </svg>`;
 const intro='<svg viewBox="0 0 400 206" role="img" aria-label="Intro to Padel"><rect width="400" height="206" rx="5" fill="#bb9250"/><rect x="6" y="6" width="388" height="194" fill="#1d6b58"/><path d="M61 6V200M339 6V200" stroke="#fff" stroke-width="2.5"/><rect x="98" y="78" width="204" height="50" rx="25" fill="#e3bd7a"/><text x="200" y="111" style="fill:#0f332b">Intro to Padel</text></svg>';
-const rounds=l=>'round'+(l.length>1?'s ':' ')+(l.length>1?l.slice(0,-1).join(', ')+' and ':'')+l.at(-1);
+const rounds=l=>'round'+(l.length>1?'s ':' ')+and(l);
 function notes(d){
   const by={};
   for(const x of d)for(const[out,inn]of x.swaps||[])(by[out+'|'+inn]??=[]).push(x.r);

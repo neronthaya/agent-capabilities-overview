@@ -15,4 +15,6 @@ e = go({ out: 'Harshini', in: 'Arthie' }, { out: 'Arthie', in: 'Asha' }); assert
 e = go({ out: 'Harshini', in: 'Arthie' }, { out: 'Arthie', in: 'Harshini' }); assert.deepEqual(e.matches, plain.matches); assert.deepEqual(e.gone, {});
 // Mistakes stop the build.
 assert.throws(() => go({ out: 'Jay Jay', in: 'Uday' }), /two places/); assert.throws(() => go({ out: 'Nobody', in: 'Uday' }), /no matches/);
+// Someone covered round by round is also taken off the intro list.
+assert(!go({ out: 'Venoth', in: 'Nitharsan', rounds: [4] }, { out: 'Venoth', in: 'Praveen', rounds: [6] }, { out: 'Venoth', in: 'Kapilan', rounds: [8] }).intro.players.includes('Venoth'));
 console.log('All checks passed');
