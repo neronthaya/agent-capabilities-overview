@@ -20,4 +20,11 @@ assert(!go({ out: 'Venoth', in: 'Nitharsan', rounds: [4] }, { out: 'Venoth', in:
 // A player already in the draw is covering; a newcomer is not.
 e = go({ out: 'Venoth', in: 'Uday', rounds: [6] }, { out: 'Harshini', in: 'Arthie' });
 assert.deepEqual(e.matches.flatMap(m => m[4]).map(s => s[1] + s[2]).sort(), ['Arthiefalse', 'Arthiefalse', 'Arthiefalse', 'Udaytrue']);
+// Cover: free that round, close to the fairest option, and the extra games are shared out. Made-up ratings.
+const { suggest } = require('./cover.js'), ratings = Object.fromEntries(plain.players.map((p, i) => [p, 1 + (i * 7 % 24) / 8]));
+for (const out of plain.players) {
+  const got = suggest(base, ratings, out); assert.deepEqual(got.map(x => x.round), on(plain, out));
+  for (const x of got) { assert(!on(plain, x.cover).includes(x.round) && x.cover !== out); assert(x.gap <= +x.options[0].split(' ').at(-1) + .56); }
+  go(...got.map(x => ({ out, in: x.cover, rounds: [x.round] })));
+}
 console.log('All checks passed');
