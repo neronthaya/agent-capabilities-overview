@@ -24,6 +24,14 @@ assert.deepEqual(e.matches.flatMap(m => m[4]).map(s => s[1] + s[2]).sort(), ['Ar
 e = go({ out: 'Arravin', in: 'Nirushan' }, { out: 'Venoth', in: 'Nirushan', rounds: [8] });
 assert.deepEqual(e.matches.filter(m => m[4].length).map(m => m[0] + ':' + m[4][0][2]), ['1:false', '2:false', '3:false', '5:false', '6:false', '7:false', '8:true']);
 e = go({ out: 'Harshini', in: 'Arthie' }, { out: 'Arthie', in: 'Asha' }); assert(e.matches.flatMap(m => m[4]).every(s => !s[2]));
+// Nobody is ever on two courts: every single-round swap either works cleanly or is refused.
+let okay = 0, refused = 0;
+for (const out of plain.players) for (const r of on(plain, out)) for (const inn of plain.players) if (inn !== out) {
+  const busy = on(plain, inn).includes(r) || (r < 3 && base.intro.players.includes(inn)) || (r === 1 && base.warmUpSwap.courts[inn]);
+  try { go({ out, in: inn, rounds: [r] }); okay++; assert(!busy || (r === 1 && base.warmUpSwap.courts[inn]), `${inn} double booked in round ${r}`); } catch (x) { if (x.code) throw x; assert(/two places/.test(x.message) && busy, x.message); refused++; }
+}
+console.log(okay + ' swaps fine, ' + refused + ' double bookings refused');
+assert.throws(() => go({ out: 'Harshini', in: 'uday' }), /two places/);
 // Cover: free that round and a suitable level unless nobody is. Made-up ratings.
 const { suggest, options } = require('./cover.js'), ratings = Object.fromEntries(plain.players.map((p, i) => [p, 1 + (i * 7 % 24) / 8]));
 for (const out of plain.players) {

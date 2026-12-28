@@ -19,6 +19,8 @@ function suggest(event, ratings, out, { most = Infinity } = {}) {
   // Game time is scored matches plus the intro session. Warm-up matches and warm-up swaps do not count.
   const scored = r => !e.warmUp.includes(r);
   const minutes = Object.fromEntries(people.map(n => [n, (rounds[n].filter(scored).length + (e.intro?.players.includes(n) ? e.intro.rounds.length : 0)) * ROUND]));
+  // Rounds each player is already busy, the intro session included.
+  const busy = Object.fromEntries(people.map(n => [n, [...rounds[n], ...(e.intro?.players.includes(n) ? e.intro.rounds : [])]]));
   const choose = free => {
     let ok = free.filter(x => x.gap <= GAP + 1e-9 && x.below <= LEVEL + 1e-9); const uneven = !ok.length;
     if (uneven) {
@@ -31,7 +33,7 @@ function suggest(event, ratings, out, { most = Infinity } = {}) {
   };
   const slots = e.matches.filter(m => on(m).includes(out)).map(m => {
     const mine = m[2].includes(out) ? m[2] : m[3], other = mine === m[2] ? m[3] : m[2], mate = mine.find(n => n !== out);
-    const free = people.filter(n => !rounds[n].includes(m[0]) && longest([...rounds[n], m[0]]) <= most).map(n => ({ n, gap: Math.abs(rate(n) + rate(mate) - sum(other.map(rate))), below: sum([mate, ...other].map(rate)) / 3 - rate(n) })).sort((a, b) => a.gap - b.gap);
+    const free = people.filter(n => !busy[n].includes(m[0]) && longest([...busy[n], m[0]]) <= most).map(n => ({ n, gap: Math.abs(rate(n) + rate(mate) - sum(other.map(rate))), below: sum([mate, ...other].map(rate)) / 3 - rate(n) })).sort((a, b) => a.gap - b.gap);
     if (!free.length) return null;
     return { round: m[0], court: m[1], mate, other, ...choose(free), free };
   });
@@ -40,7 +42,7 @@ function suggest(event, ratings, out, { most = Infinity } = {}) {
   (function pick(i, chosen) {
     if (i < slots.length) return slots[i].options.forEach(o => pick(i + 1, [...chosen, o]));
     const add = {}; chosen.forEach((o, k) => (add[o.n] ??= []).push(slots[k].round));
-    const names = Object.keys(add), time = names.map(n => minutes[n] + add[n].filter(scored).length * ROUND), runs = names.map(n => longest([...rounds[n], ...add[n]]));
+    const names = Object.keys(add), time = names.map(n => minutes[n] + add[n].filter(scored).length * ROUND), runs = names.map(n => longest([...busy[n], ...add[n]]));
     if (Math.max(...runs) > most) return;
     const score = [sum(names.map(n => add[n].length ** 2)), Math.max(...time), sum(time.map(t => t * t)) / names.length, Math.max(...runs), sum(runs), sum(chosen.map(o => o.gap))];
     const d = best ? score.map((x, k) => x - best.score[k]).find(x => Math.abs(x) > 1e-9) ?? 0 : -1;

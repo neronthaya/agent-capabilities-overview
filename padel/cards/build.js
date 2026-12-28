@@ -25,8 +25,11 @@ function apply(event) {
     if (e.warmUpSwap && hit(1) && e.warmUpSwap.courts[c.out]) { const k = e.warmUpSwap.courts[c.out]; delete e.warmUpSwap.courts[c.out]; if (!e.matches.some(m => m[0] === 1 && onCourt(m).includes(c.in))) e.warmUpSwap.courts[c.in] = k; }
   }
   for (let r = 1; r <= last; r++) {
-    const ms = e.matches.filter(m => m[0] === r), names = ms.flatMap(onCourt), courts = ms.map(m => m[1]);
-    const twice = names.find((n, i) => names.indexOf(n) !== i); if (twice) throw Error(`${twice} is in two places in round ${r}`);
+    const ms = e.matches.filter(m => m[0] === r), intro = e.intro?.rounds.includes(r);
+    // Everyone with somewhere to be this round: matches, the intro session and warm-up swaps. Capitals and spaces are ignored.
+    const names = [...ms.flatMap(onCourt), ...(intro ? e.intro.players : []), ...(r === 1 ? Object.keys(e.warmUpSwap?.courts || {}) : [])].map(n => n.trim().toLowerCase());
+    const courts = [...ms.map(m => m[1]), ...(intro ? [e.intro.court] : [])];
+    const twice = names.find((n, i) => names.indexOf(n) !== i); if (twice) throw Error(`${twice} is in two places in round ${r}, so nothing was changed`);
     if (uniq(courts).length !== courts.length) throw Error(`Two matches share a court in round ${r}`);
   }
   if (e.matches.some(m => m[2].length !== 2 || m[3].length !== 2 || m[0] < 1 || m[0] > last)) throw Error('A match needs two pairs and a real round');
