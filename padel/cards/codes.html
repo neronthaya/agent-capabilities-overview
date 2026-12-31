@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SAPS access codes</title>
+<meta name="claude:search" content="The organiser's private list of 3-digit access codes for the SAPS player cards, one per player in name order, to read out at check-in. Includes anyone down as not playing. Not for sharing with players.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fefaf2,#08251f);--ink:light-dark(#0f332b,#fbf6ea);--line:light-dark(#dfd3ba,#27493f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+header,main{padding:24px max(16px,calc((100% - 860px)/2))}header{background:#083a30;color:#fefaf2;border-bottom:4px solid #bb9250;display:flex;gap:16px;align-items:center}header img{width:76px;height:76px;flex:none}
+h1,h2,li b{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}h1{font-size:34px}h2{font-size:24px;margin-top:32px}p{margin:6px 0 0}
+ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:48px}
+li{display:flex;justify-content:space-between;align-items:center;min-height:50px;border-bottom:1px solid var(--line);font-size:19px;font-weight:500}li b{font-size:27px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+</style></head><body>
+<header><img src="{{LOGO}}" alt="South Asian Padel Society logo"><div><h1>Access codes</h1><p>{{EVENT}}. Keep this page to yourself.</p></div></header>
+<main><p>Tell each player their code when they check in. They tap their name on the player cards and type it in.</p><ul>{{PLAYING}}</ul>{{AWAY}}</main>
+</body></html>

@@ -1,7 +1,8 @@
-// E is event.json with every change already applied by build.js.
-const M=E.matches,T=E.times,N=T.length-1,START=Date.parse(E.start),LEN=9e5;
+// E holds the event details and one locked card per player. Opening a card adds that player's own matches to it.
+let M=[];
+const T=E.times,N=T.length-1,START=Date.parse(E.start),LEN=9e5;
 const $=i=>document.getElementById(i),slug=n=>n.toLowerCase().replace(/ /g,'-');
-let me=null,at=0; // at: the round being previewed in a trial, 0 before the start
+let me=null,ask=null,at=0; // ask: the name waiting for its code. at: the round being previewed in a trial, 0 before the start
 const and=l=>l.length>2?l.slice(0,-1).join(', ')+' and '+l.at(-1):l.join(' and '),isWarm=r=>E.warmUp.includes(r);
 const day=n=>T.slice(0,N).map((t,i)=>{
   const r=i+1,m=M.find(m=>m[0]===r&&[...m[2],...m[3]].includes(n));
@@ -29,7 +30,7 @@ const round=()=>E.trial?at:Date.now()<START?0:Math.min(N+1,Math.floor((Date.now(
 let shown=-1;
 function draw(){
   const cur=shown=round();
-  $('pick').hidden=!!me;$('next').hidden=$('minebox').hidden=!me;$('info').hidden=!!me;
+  $('pick').hidden=!!(me||ask);$('lock').hidden=!!me||!ask;$('next').hidden=$('minebox').hidden=!me;$('info').hidden=!!me;
   if(me){
     const gone=E.gone[me],d=day(me),n=d.find(x=>x.c&&x.r>=cur),msg=gone?[`<b>You are down as not playing.</b> ${gone.length?and(gone)+(gone.length>1?' have':' has')+' taken your matches. ':''}If that is wrong, tell the organiser.`]:notes(d);
     $('who').textContent=me;$('note').hidden=!msg.length;$('note').innerHTML=msg.map(x=>`<p>${x}</p>`).join('');
@@ -42,13 +43,11 @@ function draw(){
     $('court').innerHTML=!n||gone?'':n.intro?intro:sw?court(sw[2],sw[3])+'<p>Warm-up swap: come on for one of these players halfway through.</p>':court([me,n.with],n.opp)+(n.cover?`<p><b>Cover match for ${n.cover}.</b>${n.warm?'':' These points do not count towards your total.'}</p>`:'');
     $('mine').innerHTML=d.map(x=>{const back=d.find(y=>y.r>x.r&&y.c);return`<li class="${x.c?'':'off'} ${x.r<cur?'past':''}"><span class="time">${x.t}</span><div><b>${x.intro?'Intro to Padel':x.swap?'Warm-up swap, '+E.warmUpSwap.time:x.c?'With '+x.with:'Break'}</b>${x.r===cur?' <span class="now">Now</span>':''}${x.cover?' <span class="cov">Cover</span>':''}<div class="s">${x.intro?'Learn the basics before your matches':x.swap?'Swap in for one player halfway through. Not scored.':x.c?`Against ${and(x.opp)}${x.warm?'. Warm up, not scored.':''}${x.cover?`<br><b>Covering for ${x.cover}.${x.warm?'':' Points do not count for you.'}</b>`:''}`:back?'Back on at '+back.t:'No more matches'}</div></div>${x.c?`<span class="ct">Court ${x.c}</span>`:''}</li>`}).join('');
   }
-  const nm=n=>n===me?`<mark>${n}</mark>`:n;
-  $('all').innerHTML=T.slice(0,N).map((t,i)=>`<section class="${i+1<cur?'past':''}"><h3>${t} Round ${i+1}${isWarm(i+1)?', warm up':''}${i+1===cur?' <span class="now">Now</span>':''}</h3><ol>${M.filter(m=>m[0]===i+1).map(m=>`<li><span class="ct">Court ${m[1]}</span><span>${and(m[2].map(nm))} <span class="s">v</span> ${and(m[3].map(nm))}</span></li>`).join('')}${E.intro?.rounds.includes(i+1)?`<li><span class="ct">Court ${E.intro.court}</span><span>Intro to Padel: ${E.intro.players.map(nm).join(', ')}</span></li>`:''}</ol></section>`).join('');
 }
 const KEY='saps-card';
 const save=v=>{try{localStorage.setItem(KEY,v)}catch{}};
 const load=()=>{try{return localStorage.getItem(KEY)}catch{}};
-const find=s=>[...E.players,...Object.keys(E.gone)].find(n=>slug(n)===s)||null;
+const find=s=>Object.keys(E.cards).find(n=>slug(n)===s)||null;
 $('name').textContent=E.name;$('day').textContent=E.when;$('venue').textContent=E.venue;$('address').textContent=E.address;
 $('map').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(E.venue+', '+E.address);
 $('up').textContent=`Updated ${E.updated}. This card moves on by itself each round. Reload it to check for fixture changes.`;
@@ -57,11 +56,36 @@ let playing;
 $('at').onchange=e=>{clearInterval(playing);if(e.target.value==='play'){at=0;playing=setInterval(()=>{at>N?clearInterval(playing):at++;tick()},8000)}else at=+e.target.value;draw()};
 $('at').value='0';
 $('names').innerHTML=E.players.map(n=>`<button id="p-${slug(n)}">${n}</button>`).join('');
-$('names').onclick=e=>{const b=e.target.closest('button');if(b){me=find(b.id.slice(2));save(slug(me));location.hash=slug(me);draw();$('change').focus({preventScroll:true});scrollTo(0,0)}};
-$('change').onclick=()=>{me=null;save('');location.hash='everyone';draw();$('names').firstChild.focus()};
-addEventListener('hashchange',()=>{const f=find(location.hash.slice(1));if(f!==me){me=f;draw()}});
-me=find(location.hash.slice(1))||(location.hash==='#everyone'?null:find(load()));
-draw();
+// Unlock one card. Gives null when the code is wrong.
+async function open(n,code){
+  const b=Uint8Array.from(atob(E.cards[n]),c=>c.charCodeAt(0)),k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:E.slow},k,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28))))}catch{return null}
+}
+let turn=0; // ignores an answer that arrives after the player has moved to another name
+async function unlock(n,code,kept){
+  const mine=++turn;$('go').disabled=true;$('bad').textContent='';$('go').textContent='Opening';
+  let card,broke;try{card=await open(n,code)}catch{broke=true}
+  if(mine!==turn)return;
+  $('go').disabled=false;$('go').textContent='Open my card';
+  if(!card){$('code').value='';if(!kept||broke)$('bad').textContent=broke?'This browser could not open the card. Try Safari or Chrome.':'That code does not match '+n+'. Check it and try again.';if(!kept)$('code').focus();if(kept&&!broke)save('');return}
+  Object.assign(E,card);M=card.matches;me=n;ask=null;save(slug(n)+' '+code);draw();
+  if(!kept){$('change').focus({preventScroll:true});scrollTo(0,0)}
+}
+// Show the name list, or ask for one name's code. This phone remembers the last code that worked.
+function choose(n){
+  turn++;me=null;M=[];ask=n;E.gone={};E.intro=E.warmUpSwap=null;
+  $('go').disabled=false;$('go').textContent='Open my card';$('code').value='';$('bad').textContent='';
+  if(n){$('hello').textContent='Hi '+n;const [s,c]=(load()||'').split(' ');if(s===slug(n)&&c)unlock(n,c,true)}
+  draw();
+}
+$('names').onclick=e=>{const b=e.target.closest('button');if(b){const n=find(b.id.slice(2));choose(n);location.hash=slug(n);scrollTo(0,0);$('code').focus({preventScroll:true})}};
+$('lock').onsubmit=e=>{e.preventDefault();const c=$('code').value;if(/^\d{3}$/.test(c))unlock(ask,c);else{$('bad').textContent='Enter the 3 digits you were given.';$('code').focus()}};
+$('code').oninput=()=>{const c=$('code').value=$('code').value.replace(/\D/g,'').slice(0,3);$('bad').textContent='';if(c.length===3)unlock(ask,c)};
+const leave=()=>{save('');choose(null);location.hash='everyone';$('names').firstChild.focus()};
+$('change').onclick=$('back').onclick=leave;
+addEventListener('hashchange',()=>{const f=find(location.hash.slice(1));if(f!==(me||ask))choose(f)});
+choose(find(location.hash.slice(1))||(location.hash==='#everyone'?null:find((load()||'').split(' ')[0])));
 // Move on as soon as a new round starts, and again when the phone is unlocked or the page is reopened.
 const tick=()=>{if(round()!==shown)draw()};
 setInterval(tick,1000);document.addEventListener('visibilitychange',tick);addEventListener('pageshow',tick);

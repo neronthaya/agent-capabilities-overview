@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>SAPS player cards</title>
-<meta name="claude:search" content="Player cards for a SAPS padel social, one link for everyone. Tap your first name to open your own card with your court, partner, opponents and breaks for every round, and your current or next match drawn on a green padel court. The card moves on by itself as each round starts and says when you are resting. Shows when it was last updated and marks any match that a player is only covering for someone else. A digital replacement for printed fixture cards or a match timetable.">
+<meta name="claude:search" content="Player cards for a SAPS padel social, one link for everyone. Tap your first name and enter the 3-digit access code you get at check-in to open your own private card with your court, partner, opponents and breaks for every round, and your current or next match drawn on a green padel court. The card moves on by itself as each round starts and says when you are resting. Shows when it was last updated and marks any match that a player is only covering for someone else. A digital replacement for printed fixture cards or a match timetable.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
@@ -28,16 +28,14 @@ ol{list-style:none;margin:0;padding:0}
 .ct{background:var(--turf);color:#fff;font-weight:600;font-size:15px;padding:3px 9px;border-radius:4px;white-space:nowrap}
 .off b{font-weight:500;color:var(--soft)}.past{opacity:.6}
 .now{font-weight:600;background:var(--me);color:#0f332b;padding:0 6px;border-radius:3px;font-size:14px}
-#all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:30px 40px}
-#all li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
-#all h3{padding-bottom:8px}mark{background:var(--me);color:#0f332b;padding:0 4px;border-radius:3px}
-.sponsors{padding-bottom:0}.sponsors ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:560px}.sponsors li:nth-child(4){grid-column:1/-1}.sponsors li:nth-child(4) img{width:min(100%,320px)}.sponsors li{display:grid;place-items:center}.sponsors img{max-width:100%;max-height:112px;object-fit:contain}.sponsors .dk{display:none}
+.sponsors ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:560px}.sponsors li:nth-child(4){grid-column:1/-1}.sponsors li:nth-child(4) img{width:min(100%,320px)}.sponsors li{display:grid;place-items:center}.sponsors img{max-width:100%;max-height:112px;object-fit:contain}.sponsors .dk{display:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sponsors .lt{display:none}:root:not([data-theme=light]) .sponsors .dk{display:block}}
 :root[data-theme=dark] .sponsors .lt{display:none}:root[data-theme=dark] .sponsors .dk{display:block}
 [hidden]{display:none!important}
 .up{font-size:15px;color:#e3bd7a;margin-top:10px}.trial{background:#e3bd7a;color:#0f332b;font-weight:500;padding-block:10px}.trial label{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.trial select{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:6px;border:1.5px solid #0f332b;background:#fefaf2;color:#0f332b;padding:4px 8px}.trial :focus-visible{outline-color:#0f332b}
 #note{background:#fefaf2;color:#0f332b;border-radius:6px;padding:12px 14px;margin-top:16px}#note p{margin:0}#note p+p{margin-top:6px}
 .cov{font-weight:600;background:#e3bd7a;color:#0f332b;padding:1px 7px;border-radius:3px;font-size:14px;white-space:nowrap}.s b{color:var(--ink);font-weight:600}
+#lock{margin-top:22px}#lock h2{margin-bottom:8px}#lock label{font-weight:600;font-size:19px}#lock p{margin:0}.row{display:flex;gap:10px;margin:12px 0}#code{font:700 30px 'Barlow Semi Condensed',Barlow,sans-serif;letter-spacing:.2em;text-align:center;width:120px;min-height:54px;border:0;border-radius:6px;background:#fefaf2;color:#0f332b}.go,.go:hover{background:#e3bd7a;border-color:#e3bd7a;color:#0f332b}.go:disabled{opacity:.7}#bad{min-height:1.5em;font-weight:600;margin-bottom:10px!important}
 #then{margin:-4px 0 14px;font-size:18px}
 </style></head><body>
 <div class="band trial" id="trial" hidden><label for="at"><b>Trial run.</b> Show the cards as they look <select id="at"></select></label></div>
@@ -45,6 +43,9 @@ ol{list-style:none;margin:0;padding:0}
 <div class="brand"><img src="{{LOGO}}" alt="South Asian Padel Society logo"><h1 id="name"></h1></div>
 <div id="info"><p id="day"></p><p><b id="venue"></b>, <span id="address"></span>. <a id="map" target="_blank" rel="noopener">Open in Maps</a></p></div>
 <div id="pick"><p><b>Tap your name to open your card</b></p><div id="names"></div></div>
+<form id="lock" hidden novalidate><h2 id="hello"></h2><label for="code">Enter your 3-digit code</label><p id="hint">You get it from the organiser when you check in.</p>
+<div class="row"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-describedby="hint bad"><button class="go" id="go">Open my card</button></div>
+<p id="bad" role="alert"></p><button type="button" id="back">Not you? Pick another name</button></form>
 <div id="next" hidden><div class="top"><h2 id="who" style="margin:0"></h2><button id="change">Change name</button></div>
 <div id="note" role="status" hidden></div>
 <p class="big" id="when" aria-live="polite"></p><p id="then"></p><div id="court"></div></div>
@@ -53,7 +54,6 @@ ol{list-style:none;margin:0;padding:0}
 <main>
 <section class="band" id="minebox" hidden><h2>Your matches</h2><ol id="mine"></ol></section>
 <section class="band sponsors"><h3>Thank you to our sponsors</h3><ul>{{SPONSORS}}</ul></section>
-<section class="band"><h2>Every match</h2><div id="all"></div></section>
 </main>
 <script>{
 const E={{DATA}};

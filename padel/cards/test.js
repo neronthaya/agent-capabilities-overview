@@ -51,4 +51,19 @@ for (const o of options(base, ratings, 'Venoth')) { const cap = +(o.name.match(/
 }
 // Warm-up matches are not game time; the intro session is. Everyone starts level on this event.
 for (const out of plain.players) for (const x of suggest(base, ratings, out)) assert.equal(x.before, 75);
+// Codes: three digits, all different, kept when names are added. A card opens with its own code only and holds only that player's matches.
+{
+  const { page, addCodes, cardFor } = require('./build.js'), crypto = require('crypto');
+  const names = [...plain.players], codes = addCodes({}, names), more = addCodes(codes, [...names, 'New']);
+  assert.equal(new Set(Object.values(more)).size, names.length + 1); assert(Object.values(more).every(c => /^\d{3}$/.test(c))); for (const n of names) assert.equal(more[n], codes[n]);
+  const html = page({ ...base, changes: [] }, codes, { slow: 1000 }), data = JSON.parse(html.match(/const E=(.*);\n/)[1]);
+  for (const k of ['matches', 'intro', 'warmUpSwap', 'gone', 'changes']) assert(!(k in data), k + ' is readable'); assert(Object.values(codes).every(c => !JSON.stringify({ ...data, cards: 0 }).includes(`"${c}"`)));
+  assert.equal(new Set(Object.values(data.cards).map(c => c.length)).size, 1);
+  const unlock = (n, code) => { const b = Buffer.from(data.cards[n], 'base64'), d = crypto.createDecipheriv('aes-256-gcm', crypto.pbkdf2Sync(code, b.subarray(0, 16), 1000, 32, 'sha256'), b.subarray(16, 28)); d.setAuthTag(b.subarray(-16)); return JSON.parse(d.update(b.subarray(28, -16)) + d.final()); };
+  for (const n of names) {
+    const c = unlock(n, codes[n]); assert.deepEqual(c, cardFor(plain, n));
+    assert(c.matches.every(m => [...m[2], ...m[3]].includes(n) || (c.warmUpSwap && m[0] === 1)));
+    for (const o of names) if (o !== n) assert.throws(() => unlock(n, codes[o]));
+  }
+}
 console.log('All checks passed');

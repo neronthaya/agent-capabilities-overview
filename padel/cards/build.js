@@ -1,6 +1,8 @@
-// Run with: node padel/cards/build.js   Reads event.json, applies its changes and writes index.html.
+// Run with: node padel/cards/build.js <codes.json> [event.json]
+// Applies the event's changes and writes index.html, with each card locked by that player's 3-digit code. New names get a
+// code, old ones keep theirs. codes.html, the organiser's list, is written beside the codes file, which must stay out of this repository.
 // A change is {"out": "Name", "in": "Name"}. Add "from": 4 to start at round 4, or "rounds": [4, 6] for single rounds.
-const fs = require('fs'), path = require('path'), at = f => path.join(__dirname, f), read = f => fs.readFileSync(at(f));
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), at = f => path.join(__dirname, f), read = f => fs.readFileSync(at(f));
 const uniq = l => [...new Set(l)];
 
 function apply(event) {
@@ -47,10 +49,54 @@ function apply(event) {
 
 const TYPES = { svg: 'image/svg+xml', png: 'image/png' }, uri = f => `data:${TYPES[f.split('.').pop()]};base64,` + read('../table/' + f).toString('base64');
 const SPONSORS = [['ViboraVault', 'viboravault', 'png'], ['Tenzing', 'tenzing', 'svg'], ['Moonshot Padel', 'moonshot', 'png'], ['Casuarina Tree', 'casuarina', 'png']];
-function page(event, now = new Date()) {
-  const data = { ...apply(event), updated: now.toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(' at ', ', ') };
+// Everything one player may see: their own matches, and nothing about anyone else's.
+function cardFor(e, n) {
+  const swap = e.warmUpSwap?.courts[n];
+  return {
+    matches: e.matches.filter(m => [...m[2], ...m[3]].includes(n) || (swap && m[0] === 1 && m[1] === swap)).map(m => [m[0], m[1], m[2], m[3], m[4].filter(x => x[1] === n)]),
+    intro: e.intro?.players.includes(n) ? { ...e.intro, players: [n] } : null,
+    warmUpSwap: swap ? { ...e.warmUpSwap, courts: { [n]: swap } } : null,
+    gone: e.gone[n] ? { [n]: e.gone[n] } : {},
+  };
+}
+// Each card is encrypted with its player's own code, so the page does not hold readable fixtures. The slow key step makes
+// guessing tedious, but three digits only keep out casual looks: never put anything truly secret on a card.
+const SLOW = 1000000;
+function lock(cards, codes, slow) {
+  const json = Object.entries(cards).map(([n, c]) => [n, Buffer.from(JSON.stringify(c))]), size = Math.max(...json.map(x => x[1].length));
+  return Object.fromEntries(json.map(([n, body]) => {
+    if (!/^\d{3}$/.test(codes[n])) throw Error(n + ' has no 3-digit code');
+    const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', crypto.pbkdf2Sync(codes[n], salt, slow, 32, 'sha256'), iv);
+    // Padded to one size, so its length does not hint at how many matches are inside.
+    const text = Buffer.concat([c.update(Buffer.concat([body, Buffer.alloc(size - body.length, ' ')])), c.final(), c.getAuthTag()]);
+    return [n, Buffer.concat([salt, iv, text]).toString('base64')];
+  }));
+}
+// Keeps every code already given out and adds a different one for each new name.
+function addCodes(codes, names) {
+  const out = { ...codes }, used = new Set(Object.values(out));
+  for (const n of names) if (!out[n]) { let c; do c = String(crypto.randomInt(100, 1000)); while (used.has(c)); used.add(c); out[n] = c; }
+  return out;
+}
+const everyone = e => [...e.players, ...Object.keys(e.gone)];
+function page(event, codes, { now = new Date(), slow = SLOW } = {}) {
+  const e = apply(event), { matches, intro, warmUpSwap, gone, players, ...open } = e;
+  const data = { ...open, players, slow, cards: lock(Object.fromEntries(everyone(e).map(n => [n, cardFor(e, n)])), codes, slow), updated: now.toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(' at ', ', ') };
   const put = { LOGO: uri('logo.png'), SPONSORS: SPONSORS.map(([n, f, x]) => `<li><img class="lt" src="${uri(`sponsors/${f}-light.${x}`)}" alt="${n}"><img class="dk" src="${uri(`sponsors/${f}-dark.${x}`)}" alt="${n}"></li>`).join(''), DATA: JSON.stringify(data).replace(/</g, '\\u003c'), CODE: read('page.js').toString() };
   return read('page.html').toString().replace(/\{\{(\w+)\}\}/g, (_, k) => put[k]);
 }
-module.exports = { apply, page };
-if (require.main === module) { const e = JSON.parse(read('event.json')); fs.writeFileSync(at('index.html'), page(e)); console.log(apply(e).players.length + ' players, ' + e.matches.length + ' matches, ' + e.changes.length + ' changes'); }
+// The organiser's private list, for check-in.
+function codesPage(event, codes) {
+  const e = apply(event), row = n => `<li><span>${n}</span><b>${codes[n]}</b></li>`, away = Object.keys(e.gone);
+  return read('codes.html').toString().replace(/\{\{(\w+)\}\}/g, (_, k) => ({ LOGO: uri('logo.png'), EVENT: e.name + (e.trial ? ', trial run' : ''), PLAYING: e.players.map(row).join(''), AWAY: away.length ? `<h2>Not playing</h2><p>These cards only say that the player is down as not playing.</p><ul>${away.map(row).join('')}</ul>` : '' })[k]);
+}
+module.exports = { apply, page, codesPage, addCodes, cardFor };
+if (require.main === module) {
+  const [, , file, eventFile = at('event.json')] = process.argv;
+  if (!file) throw Error('Give the path of the codes file');
+  if (!path.relative(path.join(__dirname, '../..'), path.resolve(file)).startsWith('..')) throw Error('Keep the codes file outside this public repository');
+  const event = JSON.parse(fs.readFileSync(eventFile)), e = apply(event), codes = addCodes(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : {}, everyone(e));
+  fs.writeFileSync(file, JSON.stringify(codes, null, 1)); fs.writeFileSync(at('index.html'), page(event, codes));
+  fs.writeFileSync(path.join(path.dirname(path.resolve(file)), 'codes.html'), codesPage(event, codes));
+  console.log(e.players.length + ' players, ' + e.matches.length + ' matches, ' + event.changes.length + ' changes');
+}
