@@ -38,7 +38,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:9px 6px
 th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}.up{color:var(--up)}.down{color:var(--down)}
 details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}summary::before{content:"+";width:22px;font-size:22px}details[open]>summary::before{content:"\2212"}
 .e{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px;gap:8px;align-items:center;padding:6px 0}.e input,.p input{text-align:center}
-.p{display:grid;grid-template-columns:minmax(0,1fr) 78px auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.p b,.p .s{display:block;overflow-wrap:anywhere}.p button{padding:6px 10px}
+.p{display:grid;grid-template-columns:minmax(0,1fr) 78px auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.p b,.p .s{display:block;overflow-wrap:anywhere}.p .err{display:block;font-size:15px}.p button{padding:6px 10px}
 @media(max-width:520px){th.x,td.x{display:none}table{font-size:15px}th{font-size:13px}th,td{padding:8px 3px}td:nth-child(2){overflow-wrap:anywhere}}
 </style></head><body>
 <header class="band"><h1>Padel social host</h1><nav id="tabs"><button data-tab="social">Social</button><button data-tab="players">Players</button><button data-tab="past">Past socials</button></nav><p id="sync" role="status">Loading your saved players</p></header>
@@ -110,9 +110,14 @@ ${k?`<details data-o="old" ${open.old?'open':''}><summary>Earlier scores</summar
 <section style="margin-top:34px"><h2>Table</h2><p class="s">Ranked by average points per match, so resting costs nobody. Points difference breaks ties.</p><div id="tbl">${table(s)}</div></section>
 <section><h2>Finish</h2><p>Saves everyone’s new rating to their profile. If this round has no scores, it is left out.</p><div class="row">${two('finish','Finish social','go')}${two('discard','Delete this social')}</div></section>`}
 
+// What a player's answers mean for the day. Older replies used other questions, so they are left out.
+const now2=p=>Array.isArray(p.answers)&&p.answers.length===QUIZ.length;
+const replied=p=>{if(!now2(p))return'';const a=p.answers,q=quizRating(a),c=checks(a);
+  return`<span class="s">${[answer(a,'intro')===0?'Wants the intro':'No intro',answer(a,'veg')===0?'Vegetarian':'Not vegetarian',QUIZ.find(x=>x.id==='hope').o[answer(a,'hope')]].join('. ')}.</span>${p.diet?`<span class="s"><b style="display:inline">Dietary:</b> ${esc(p.diet)}</span>`:''}${Math.abs(q-p.rating)>=.5&&!p.m?`<span class="s">Their answers suggest ${q.toFixed(1)}. Your rating is kept.</span>`:''}${c.map(x=>`<span class="err">Check: ${esc(x)}.</span>`).join('')}`};
+const food=()=>{const l=list().filter(now2);if(!l.length)return'';const v=l.filter(p=>answer(p.answers,'veg')===0).length,i=l.filter(p=>answer(p.answers,'intro')===0).length,d=l.filter(p=>p.diet).length;return`<p>From ${l.length} ${l.length===1?'reply':'replies'}: ${v} vegetarian, ${l.length-v} not, ${d} with a dietary note, ${i} for the intro.</p>`};
 const pagePlayers=()=>`<section><h2>Add from messages</h2><p>Paste the WhatsApp messages that players sent you. You can paste several at once.</p><label for="paste">Messages</label><textarea id="paste" data-d="paste" rows="4">${esc(draft.paste)}</textarea><div class="row"><button class="go" data-do="import">Add players</button></div><p role="status"><b>${esc(note)}</b></p></section>
 <section><h2>Add someone yourself</h2><div class="f"><div><label for="a-name">Full name</label><input id="a-name" data-d="name" maxlength="60" value="${esc(draft.name)}"></div><div><label for="a-email">Email (optional)</label><input id="a-email" type="email" data-d="email" maxlength="120" value="${esc(draft.email)}"></div><div><label for="a-rating">Rating, 0 to 7</label><input id="a-rating" type="number" step="0.1" min="0" max="7" inputmode="decimal" data-d="rating" value="${esc(draft.rating)}"></div></div><button data-do="add">Add player</button></section>
-<section><h2>${list().length} players</h2><div class="row"><button data-do="export">Copy list for a spreadsheet</button></div>${list().sort((a,b)=>b.rating-a.rating).map(p=>`<div class="p"><div><b>${esc(p.name)}</b><span class="s">${level(p.rating)}, ${p.m||0} rated match${p.m===1?'':'es'}${p.email?', '+esc(p.email):''}</span></div><input type="number" step="0.1" min="0" max="7" inputmode="decimal" id="r-${p.id}" data-rating="${p.id}" value="${+p.rating.toFixed(2)}" aria-label="Rating for ${esc(p.name)}">${armed==='del-'+p.id?two('del-'+p.id,''):`<button data-do="del-${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button>`}</div>`).join('')}</section>`;
+<section><h2>${list().length} players</h2>${food()}<div class="row"><button data-do="export">Copy list for a spreadsheet</button></div>${list().sort((a,b)=>b.rating-a.rating).map(p=>`<div class="p"><div><b>${esc(p.name)}</b><span class="s">${level(p.rating)}, ${p.m||0} rated match${p.m===1?'':'es'}${p.email?', '+esc(p.email):''}</span>${replied(p)}</div><input type="number" step="0.1" min="0" max="7" inputmode="decimal" id="r-${p.id}" data-rating="${p.id}" value="${+p.rating.toFixed(2)}" aria-label="Rating for ${esc(p.name)}">${armed==='del-'+p.id?two('del-'+p.id,''):`<button data-do="del-${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button>`}</div>`).join('')}</section>`;
 const pagePast=()=>{const l=Object.values(socials).filter(s=>s.ended).sort((a,b)=>b.date.localeCompare(a.date)||b.ended-a.ended);return`<h2>Past socials</h2>${l.length?l.map(s=>`<details data-o="${s.id}" ${open[s.id]?'open':''}><summary>${esc(s.name)}, ${esc(nice(s.date))}</summary>${table(s)}</details>`).join(''):'<p>Finished socials appear here with their final table.</p>'}`};
 
 function render(){
@@ -161,15 +166,16 @@ const act={
   import(){
     const got=readCodes(draft.paste);let a=0,u=0,b=got.filter(x=>!x).length;
     for(const g of got.filter(Boolean)){
-      const r=quizRating(g.answers),same=list().find(p=>(p.email&&p.email.toLowerCase()===g.email.toLowerCase())||p.name.toLowerCase()===g.name.toLowerCase());
-      if(same){const{id,...p}=same;players[id]={...p,email:g.email,answers:g.answers,rating:p.m?p.rating:r};saveP(id);u++}
-      else{const id=uid();players[id]={name:g.name,email:g.email,answers:g.answers,rating:r,m:0};saveP(id);a++}
+      const r=quizRating(g.answers),same=samePlayer(list(),g),said={email:g.email,answers:g.answers,diet:g.diet};
+      // A rating you set, or one earned in matches, is kept. Only a rating that came from earlier answers is worked out again.
+      if(same){const{id,...p}=same,keep=!!(p.m||p.set||!p.answers);players[id]={...p,...said,set:!!p.set||!p.answers,rating:keep?p.rating:r};saveP(id);u++}
+      else{const id=uid();players[id]={name:g.name,...said,rating:r,m:0};saveP(id);a++}
     }
-    note=got.length?[`${a} added`,u&&`${u} updated`,b&&`${b} could not be read, so ask for the full message again`].filter(Boolean).join(', ')+'.':'No player code found. Paste the whole message, including the line that starts PADEL1.';
+    note=got.length?[`${a} added`,u&&`${u} updated`,b&&`${b} could not be read, so ask for the full message again, from the newest questions`].filter(Boolean).join(', ')+'.':'No player code found. Paste the whole message, including the line that starts PADEL2.';
     if(!b&&got.length)draft.paste=''},
   add(){const r=num(draft.rating),n=draft.name.trim();if(!n||r===null||r<0||r>7){note='Enter a name and a rating from 0 to 7.';return}
-    const id=uid();players[id]={name:n,email:draft.email.trim(),rating:r,m:0};saveP(id);draft={...draft,name:'',email:'',rating:''};note=n+' added.'},
-  export(){clip('Name\tEmail\tRating\tRated matches\n'+list().map(p=>[p.name,p.email||'',p.rating.toFixed(2),p.m||0].map(v=>String(v).replace(/[\t\n]/g,' ').replace(/^[=+@-]/,"'$&")).join('\t')).join('\n'),'Player list copied.');return false},
+    const id=uid();players[id]={name:n,email:draft.email.trim(),rating:r,m:0,set:true};saveP(id);draft={...draft,name:'',email:'',rating:''};note=n+' added.'},
+  export(){clip('Name\tEmail\tRating\tRated matches\tIntro\tVegetarian\tDietary needs\tCheck\n'+list().map(p=>[p.name,p.email||'',p.rating.toFixed(2),p.m||0,...(now2(p)?[answer(p.answers,'intro')?'No':'Yes',answer(p.answers,'veg')?'No':'Yes',p.diet||'',checks(p.answers).join('; ')]:['','','',''])].map(v=>String(v).replace(/[\t\n]/g,' ').replace(/^[=+@-]/,"'$&")).join('\t')).join('\n'),'Player list copied.');return false},
 };
 function saveS2(s){s.ended=Date.now();s.rev=(s.rev||0)+1;put('socials/'+s.id,copy(s))}
 const confirmFirst=d=>['reshuffle','finish','discard'].includes(d)||d.startsWith('del-');
@@ -206,7 +212,7 @@ document.oninput=e=>{
 const count=()=>{const n=list().filter(p=>setup.in[p.id]).length;$('count').textContent=restText(n,Math.floor(+setup.courts)||0);$('start').disabled=n<4};
 document.onchange=e=>{
   const x=e.target,d=x.dataset,s=live();
-  if(d.rating){const v=num(x.value);if(v!==null){players[d.rating].rating=clampR(v);saveP(d.rating)}x.value=+players[d.rating].rating.toFixed(2)}
+  if(d.rating){const v=num(x.value);if(v!==null){players[d.rating].rating=clampR(v);players[d.rating].set=true;saveP(d.rating)}x.value=+players[d.rating].rating.toFixed(2)}
   if(d.l==='mix'){s.mix=x.value;saveS()}
   if(d.l==='courts'){const v=Math.floor(+x.value);if(v>=1&&v<=20){s.courts=v;saveS()}x.value=s.courts}
   if(d.here){

@@ -33,7 +33,18 @@ const z = { courts: 1, players: Object.fromEntries('abcd'.split('').map(i => [i,
 const zr = E.replay(z).R; assert(Math.abs(zr.a + zr.b + zr.c + zr.d - 12) < 1e-9); assert(zr.a > 3 && zr.c < 3);
 assert.equal(E.makeRound({ ...z, players: { a: z.players.a } , rounds: [] }), null);
 // Codes survive accents, chat text around them, and rubbish.
-const p = { name: 'Zoë O’Neil', email: 'z@example.com', answers: [2, 1, 1, 2, 2, 1] };
-assert.deepEqual(Q.readCodes('[10:02] Zoë: hi\n' + Q.packCode(p) + '\nthanks PADEL1.xx'), [p, null]);
-assert.equal(Q.quizRating([4, 3, 3, 3, 4, 3]), 7); assert.equal(Q.quizRating([0, 0, null, null, null, null]), 0);
+const p = { name: 'Zoë O’Neil', email: 'z@example.com', answers: [2, 1, 1, 2, 2, 1, 0, 1], diet: 'Nut allergy, “halal”' };
+assert.deepEqual(Q.readCodes(Q.packCode(p) + 'Hi, ' + Q.packCode(p)), [p, p]);
+assert.deepEqual(Q.readCodes('[10:02] Zoë: hi\n' + Q.packCode(p) + '\nthanks PADEL2.xx ' + Q.packCode(p).replace('PADEL2', 'PADEL1')), [p, null, null]);
+// Ratings: a better answer never lowers the rating, and the last three questions do not change it.
+const each = (f, a = []) => { if (a.length === 5) return f([...a, 0, 0, 0]); Q.QUIZ[a.length].o.forEach((_, i) => each(f, [...a, i])); };
+let lo = 9, hi = 0;
+each(a => { const r = Q.quizRating(a); lo = Math.min(lo, r); hi = Math.max(hi, r); assert(r >= 0 && r <= 7); Q.level(r); Q.checks(a);
+  assert.equal(r, Q.quizRating([...a.slice(0, 5), 3, 1, 1]));
+  for (const i of [1, 2, 3, 4]) if (Q.QUIZ[i].o[a[i] + 1]) { const b = [...a]; b[i]++; if (i !== 2 || a[2] !== 2) assert(Q.quizRating(b) >= r, a + ' ' + b); } });
+console.log('starting ratings run from ' + lo + ' to ' + hi);
+for (let l = 0; l < 6; l++) console.log(Q.QUIZ[2].o[l][0], Q.quizRating([[0, 1, 2, 2, 3, 4][l], [0, 1, 1, 2, 3, 4][l], l, [0, 1, 2, 3, 4, 4][l], 1, 2, 1, 1]), Q.level(Q.quizRating([[0, 1, 2, 2, 3, 4][l], [0, 1, 1, 2, 3, 4][l], l, [0, 1, 2, 3, 4, 4][l], 1, 2, 1, 1])));
+assert.equal(Q.checks([3, 2, 4, 1, 0, 2, 1, 1]).length, 1); assert.equal(Q.checks([3, 2, 3, 3, 0, 2, 1, 1]).length, 0); assert.equal(Q.checks([0, 0, 0, 0, 0, 0, 1, 1]).length, 1);
+const saved = [{ name: 'Asha P', email: '' }, { name: 'Ravi', email: '' }, { name: 'Sam Lee', email: 's@x.y' }, { name: 'Tom Ash', email: '' }], who = (name, email = 'n@x.y') => Q.samePlayer(saved, { name, email })?.name;
+assert.deepEqual([who('asha  patel'), who('Ravi Kumar'), who('Samuel', 'S@x.y'), who('Tom Birch'), who('Sam L'), who('New Person')], ['Asha P', 'Ravi', 'Sam Lee', undefined, undefined, undefined]);
 console.log('All checks passed');
