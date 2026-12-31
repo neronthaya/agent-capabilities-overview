@@ -56,6 +56,7 @@ function cardFor(e, n) {
     matches: e.matches.filter(m => [...m[2], ...m[3]].includes(n) || (swap && m[0] === 1 && m[1] === swap)).map(m => [m[0], m[1], m[2], m[3], m[4].filter(x => x[1] === n)]),
     intro: e.intro?.players.includes(n) ? { ...e.intro, players: [n] } : null,
     warmUpSwap: swap ? { ...e.warmUpSwap, courts: { [n]: swap } } : null,
+    token: e.token && !e.gone[n] ? e.token : null, // a treat for people who are playing
     gone: e.gone[n] ? { [n]: e.gone[n] } : {},
   };
 }
@@ -80,7 +81,7 @@ function addCodes(codes, names) {
 }
 const everyone = e => [...e.players, ...Object.keys(e.gone)];
 function page(event, codes, { now = new Date(), slow = SLOW } = {}) {
-  const e = apply(event), { matches, intro, warmUpSwap, gone, players, ...open } = e;
+  const e = apply(event), { matches, intro, warmUpSwap, gone, token, players, ...open } = e;
   const data = { ...open, players, slow, cards: lock(Object.fromEntries(everyone(e).map(n => [n, cardFor(e, n)])), codes, slow), updated: now.toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(' at ', ', ') };
   const put = { LOGO: uri('logo.png'), SPONSORS: SPONSORS.map(([n, f, x]) => `<li><img class="lt" src="${uri(`sponsors/${f}-light.${x}`)}" alt="${n}"><img class="dk" src="${uri(`sponsors/${f}-dark.${x}`)}" alt="${n}"></li>`).join(''), DATA: JSON.stringify(data).replace(/</g, '\\u003c'), CODE: read('page.js').toString() };
   return read('page.html').toString().replace(/\{\{(\w+)\}\}/g, (_, k) => put[k]);

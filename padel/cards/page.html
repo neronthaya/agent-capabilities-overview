@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>SAPS player cards</title>
-<meta name="claude:search" content="Player cards for a SAPS padel social, one link for everyone. Tap your first name and enter the 3-digit access code you get at check-in to open your own private card with your court, partner, opponents and breaks for every round, and your current or next match drawn on a green padel court. The card moves on by itself as each round starts and says when you are resting. Shows when it was last updated and marks any match that a player is only covering for someone else. A digital replacement for printed fixture cards or a match timetable.">
+<meta name="claude:search" content="Player cards for a SAPS padel social, one link for everyone. Tap your first name and enter the 3-digit access code you get at check-in to open your own private card with your court, partner, opponents and breaks for every round, and your current or next match drawn on a green padel court. The card moves on by itself as each round starts and says when you are resting. Shows when it was last updated and holds a one-use token for a free mutton roll from Copper Ceylon, and marks any match that a player is only covering for someone else. A digital replacement for printed fixture cards or a match timetable.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
@@ -36,6 +36,7 @@ ol{list-style:none;margin:0;padding:0}
 #note{background:#fefaf2;color:#0f332b;border-radius:6px;padding:12px 14px;margin-top:16px}#note p{margin:0}#note p+p{margin-top:6px}
 .cov{font-weight:600;background:#e3bd7a;color:#0f332b;padding:1px 7px;border-radius:3px;font-size:14px;white-space:nowrap}.s b{color:var(--ink);font-weight:600}
 #lock{margin-top:22px}#lock h2{margin-bottom:8px}#lock label{font-weight:600;font-size:19px}#lock p{margin:0}.row{display:flex;gap:10px;margin:12px 0}#code{font:700 30px 'Barlow Semi Condensed',Barlow,sans-serif;letter-spacing:.2em;text-align:center;width:120px;min-height:54px;border:0;border-radius:6px;background:#fefaf2;color:#0f332b}.go,.go:hover{background:#e3bd7a;border-color:#e3bd7a;color:#0f332b}.go:disabled{opacity:.7}#bad{min-height:1.5em;font-weight:600;margin-bottom:10px!important}
+#treat{padding-bottom:0}.ticket{background:#e3bd7a;color:#0f332b;border-radius:8px;padding:18px 28px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat}.ticket h2{margin:0;font-size:32px}.ticket .s{color:inherit;margin:0}.ticket button{border-color:#0f332b;color:#0f332b;margin:4px 8px 0 0}.ticket button:hover{background:#0f332b1f}.ticket :focus-visible{outline-color:#0f332b}#yes,#yes:hover{background:#0f332b;color:#fefaf2}#sure p{margin:0}.ticket.used{background:light-dark(#ece4d2,#17392f);color:var(--ink)}.ticket.used h2{text-decoration:line-through}.ticket.used button{border-color:currentColor;color:inherit}
 #then{margin:-4px 0 14px;font-size:18px}
 </style></head><body>
 <div class="band trial" id="trial" hidden><label for="at"><b>Trial run.</b> Show the cards as they look <select id="at"></select></label></div>
@@ -52,6 +53,8 @@ ol{list-style:none;margin:0;padding:0}
 <p class="up" id="up"></p>
 </header>
 <main>
+<section class="band" id="treat" hidden><div class="ticket"><div><p class="s">Free for <span id="tme"></span></p><h2 id="titem"></h2><p id="thow"></p></div>
+<div id="tdo"><button id="use">Staff: mark as used</button><div id="sure" hidden><p><b>Hand over the food first.</b> This can't be undone.</p><button id="yes">Yes, mark as used</button><button id="no">Cancel</button></div><button id="reset" hidden>Trial only: reset token</button></div></div></section>
 <section class="band" id="minebox" hidden><h2>Your matches</h2><ol id="mine"></ol></section>
 <section class="band sponsors"><h3>Thank you to our sponsors</h3><ul>{{SPONSORS}}</ul></section>
 </main>

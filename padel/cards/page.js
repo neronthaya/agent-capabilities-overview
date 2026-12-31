@@ -44,6 +44,19 @@ function draw(){
     $('mine').innerHTML=d.map(x=>{const back=d.find(y=>y.r>x.r&&y.c);return`<li class="${x.c?'':'off'} ${x.r<cur?'past':''}"><span class="time">${x.t}</span><div><b>${x.intro?'Intro to Padel':x.swap?'Warm-up swap, '+E.warmUpSwap.time:x.c?'With '+x.with:'Break'}</b>${x.r===cur?' <span class="now">Now</span>':''}${x.cover?' <span class="cov">Cover</span>':''}<div class="s">${x.intro?'Learn the basics before your matches':x.swap?'Swap in for one player halfway through. Not scored.':x.c?`Against ${and(x.opp)}${x.warm?'. Warm up, not scored.':''}${x.cover?`<br><b>Covering for ${x.cover}.${x.warm?'':' Points do not count for you.'}</b>`:''}`:back?'Back on at '+back.t:'No more matches'}</div></div>${x.c?`<span class="ct">Court ${x.c}</span>`:''}</li>`}).join('');
   }
 }
+// The food token. Used or not is kept on this phone only.
+const TK=()=>'saps-token-'+E.start.slice(0,10)+'-'+slug(me),used={};
+const usedAt=()=>{try{return localStorage.getItem(TK())||used[TK()]}catch{return used[TK()]}};
+function token(){
+  const k=me&&E.token;$('treat').hidden=!k;if(!k)return;
+  const t=usedAt();
+  $('tme').textContent=me;$('titem').textContent='1 '+k.item;$('thow').textContent=t?`Used at ${t}`:`Show this to ${k.from} to collect it.`;
+  document.querySelector('.ticket').classList.toggle('used',!!t);$('use').hidden=!!t;$('sure').hidden=true;$('reset').hidden=!t||!E.trial;
+}
+$('use').onclick=()=>{$('use').hidden=true;$('sure').hidden=false;$('no').focus()};
+$('no').onclick=()=>{token();$('use').focus()};
+$('yes').onclick=()=>{const t=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'});used[TK()]=t;try{localStorage.setItem(TK(),t)}catch{}token()};
+$('reset').onclick=()=>{delete used[TK()];try{localStorage.removeItem(TK())}catch{}token()};
 const KEY='saps-card';
 const save=v=>{try{localStorage.setItem(KEY,v)}catch{}};
 const load=()=>{try{return localStorage.getItem(KEY)}catch{}};
@@ -69,12 +82,12 @@ async function unlock(n,code,kept){
   if(mine!==turn)return;
   $('go').disabled=false;$('go').textContent='Open my card';
   if(!card){$('code').value='';if(!kept||broke)$('bad').textContent=broke?'This browser could not open the card. Try Safari or Chrome.':'That code does not match '+n+'. Check it and try again.';if(!kept)$('code').focus();if(kept&&!broke)save('');return}
-  Object.assign(E,card);M=card.matches;me=n;ask=null;save(slug(n)+' '+code);draw();
+  Object.assign(E,card);M=card.matches;me=n;ask=null;save(slug(n)+' '+code);draw();token();
   if(!kept){$('change').focus({preventScroll:true});scrollTo(0,0)}
 }
 // Show the name list, or ask for one name's code. This phone remembers the last code that worked.
 function choose(n){
-  turn++;me=null;M=[];ask=n;E.gone={};E.intro=E.warmUpSwap=null;
+  turn++;me=null;M=[];ask=n;E.gone={};E.intro=E.warmUpSwap=E.token=null;token();
   $('go').disabled=false;$('go').textContent='Open my card';$('code').value='';$('bad').textContent='';
   if(n){$('hello').textContent='Hi '+n;const [s,c]=(load()||'').split(' ');if(s===slug(n)&&c)unlock(n,c,true)}
   draw();
