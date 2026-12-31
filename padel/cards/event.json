@@ -6,7 +6,7 @@
  "address": "Unit 12 Merton Industrial Park, Wimbledon, London SW19 3HX",
  "start": "2026-12-27T11:00:00Z",
  "times": ["11:00", "11:15", "11:30", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00"],
- "token": {"item": "mutton roll", "from": "Copper Ceylon"},
+ "token": {"item": "free roll", "from": "Copper Ceylon"},
  "warmUp": [1],
  "intro": {
   "court": 4,

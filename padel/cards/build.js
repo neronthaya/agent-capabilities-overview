@@ -83,7 +83,7 @@ const everyone = e => [...e.players, ...Object.keys(e.gone)];
 function page(event, codes, { now = new Date(), slow = SLOW } = {}) {
   const e = apply(event), { matches, intro, warmUpSwap, gone, token, players, ...open } = e;
   const data = { ...open, players, slow, cards: lock(Object.fromEntries(everyone(e).map(n => [n, cardFor(e, n)])), codes, slow), updated: now.toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(' at ', ', ') };
-  const put = { LOGO: uri('logo.png'), SPONSORS: SPONSORS.map(([n, f, x]) => `<li><img class="lt" src="${uri(`sponsors/${f}-light.${x}`)}" alt="${n}"><img class="dk" src="${uri(`sponsors/${f}-dark.${x}`)}" alt="${n}"></li>`).join(''), DATA: JSON.stringify(data).replace(/</g, '\\u003c'), CODE: read('page.js').toString() };
+  const put = { LOGO: uri('logo.png'), TREAT: uri('../cards/copper-ceylon.png'), SPONSORS: SPONSORS.map(([n, f, x]) => `<li><img class="lt" src="${uri(`sponsors/${f}-light.${x}`)}" alt="${n}"><img class="dk" src="${uri(`sponsors/${f}-dark.${x}`)}" alt="${n}"></li>`).join(''), DATA: JSON.stringify(data).replace(/</g, '\\u003c'), CODE: read('page.js').toString() };
   return read('page.html').toString().replace(/\{\{(\w+)\}\}/g, (_, k) => put[k]);
 }
 // The organiser's private list, for check-in.
